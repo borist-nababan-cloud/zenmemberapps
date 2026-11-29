@@ -30,9 +30,9 @@ Jalankan dari folder `d:\BEN\Zen\WORK_SPACE\backend\supabase`:
 ```
 
 ### C. Daftarkan Redirect URLs Google OAuth
-Di **Supabase Dashboard $\rightarrow$ Authentication $\rightarrow$ URL Configuration $\rightarrow$ Redirect URLs** (baik Staging maupun Production), tambahkan domain Coolify Anda:
-- Staging: `https://<domain-staging-anda>/**` (misal: `https://trial-members.zenfamilyspa.id/**`)
-- Production: `https://<domain-production-anda>/**` (misal: `https://members.zenfamilyspa.id/**`)
+Di **Supabase Dashboard $\rightarrow$ Authentication $\rightarrow$ URL Configuration $\rightarrow$ Redirect URLs** (baik Staging maupun Production), tambahkan domain Coolify resmi berikut:
+- Staging: `https://trial-members.zenfamilyspa.id/**`
+- Production: `https://members.zenfamilyspa.id/**`
 
 ---
 

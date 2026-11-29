@@ -49,3 +49,7 @@
 ## 7. Development & Testing Environment Mode
 - **Current Mode**: **STAGING** (`https://okchlapizmhoueeeldrh.supabase.co`).
 - Stay synchronized on **Staging Mode** during development and QA. Switch to **Production Mode** (`https://ihdlwogvjfgawgsalgng.supabase.co`) ONLY when explicitly instructed by the user.
+
+## 8. Deployment & Host Environments (Coolify)
+- **Staging URL (`https://trial-members.zenfamilyspa.id`)**: Connected to **Staging Supabase** (`okchlapizmhoueeeldrh`), `VITE_APP_MODE=STAG`.
+- **Production URL (`https://members.zenfamilyspa.id`)**: Connected to **Production Supabase** (`ihdlwogvjfgawgsalgng`), `VITE_APP_MODE=PROD`.
