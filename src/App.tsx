@@ -66,15 +66,20 @@ export function App() {
   };
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const user = session?.user ?? null;
-      setCurrentUser(user);
-      if (user) {
-        setShowLoginScreen(false);
-        void syncMember(user);
-      }
-      setAuthChecked(true);
-    });
+    supabase.auth
+      .getSession()
+      .then(({ data: { session } }) => {
+        const user = session?.user ?? null;
+        setCurrentUser(user);
+        if (user) {
+          setShowLoginScreen(false);
+          void syncMember(user);
+        }
+        setAuthChecked(true);
+      })
+      .catch(() => {
+        setAuthChecked(true);
+      });
 
     const {
       data: { subscription },

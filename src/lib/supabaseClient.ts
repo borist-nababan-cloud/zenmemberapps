@@ -25,9 +25,30 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 const inMemoryLocks = new Map<string, Promise<unknown>>();
 
-async function processLockFallback<R>(name: string, fn: () => Promise<R>): Promise<R> {
+async function resilientAuthLock<R>(
+  name: string,
+  acquireTimeout: number,
+  fn: () => Promise<R>
+): Promise<R> {
   const prev = inMemoryLocks.get(name) ?? Promise.resolve();
-  const next = prev.catch(() => undefined).then(() => fn());
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const waitPrev =
+    acquireTimeout > 0
+      ? Promise.race([
+          prev.catch(() => undefined),
+          new Promise<void>((resolve) => {
+            timer = setTimeout(resolve, Math.min(acquireTimeout, 10000));
+          }),
+        ])
+      : prev.catch(() => undefined);
+
+  const next = waitPrev
+    .finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    })
+    .then(() => fn());
+
   inMemoryLocks.set(name, next);
   try {
     return await next;
@@ -35,58 +56,6 @@ async function processLockFallback<R>(name: string, fn: () => Promise<R>): Promi
     if (inMemoryLocks.get(name) === next) {
       inMemoryLocks.delete(name);
     }
-  }
-}
-
-async function resilientAuthLock<R>(
-  name: string,
-  acquireTimeout: number,
-  fn: () => Promise<R>
-): Promise<R> {
-  if (typeof navigator === 'undefined' || !navigator.locks) {
-    return processLockFallback(name, fn);
-  }
-
-  if (acquireTimeout === 0) {
-    try {
-      return await navigator.locks.request(
-        name,
-        { mode: 'exclusive', ifAvailable: true },
-        async (lock) => {
-          if (!lock) {
-            const err = new Error(
-              `Acquiring an exclusive Navigator LockManager lock "${name}" immediately failed`
-            ) as Error & { isAcquireTimeout?: boolean };
-            err.isAcquireTimeout = true;
-            throw err;
-          }
-          return await fn();
-        }
-      );
-    } catch (err) {
-      if (
-        err instanceof DOMException &&
-        (err.name === 'SecurityError' || err.name === 'NotSupportedError')
-      ) {
-        return processLockFallback(name, fn);
-      }
-      throw err;
-    }
-  }
-
-  const controller = new AbortController();
-  const timeoutMs = Math.min(Math.max(acquireTimeout, 1000), 5000);
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-  try {
-    return await navigator.locks.request(name, { signal: controller.signal }, () => fn());
-  } catch (err: unknown) {
-    if (err instanceof Error && err.name === 'AbortError') {
-      return navigator.locks.request(name, { steal: true }, () => fn());
-    }
-    return processLockFallback(name, fn);
-  } finally {
-    clearTimeout(timer);
   }
 }
 
