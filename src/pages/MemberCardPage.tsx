@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { Award, Calendar, Lock, MapPin, QrCode, Sparkles } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
+import { MemberAvatar } from '../components/MemberAvatar';
 import type { Outlet, WebMember } from '../types';
 
 interface MemberCardPageProps {
@@ -84,17 +85,12 @@ export const MemberCardPage: React.FC<MemberCardPageProps> = ({
       <div className="rounded-3xl bg-gradient-to-br from-zen-charcoal via-[#49493E] to-zen-moss text-white p-6 shadow-lg relative overflow-hidden">
         <div className="flex items-start justify-between gap-3 mb-5">
           <div className="flex items-center gap-3">
-            {memberProfile.avatar_url ? (
-              <img
-                src={memberProfile.avatar_url}
-                alt={memberProfile.full_name}
-                className="w-12 h-12 rounded-full object-cover border-2 border-zen-sand/70"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-zen-matcha flex items-center justify-center font-serif text-lg font-bold">
-                {memberProfile.full_name.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <MemberAvatar
+              src={memberProfile.avatar_url}
+              name={memberProfile.full_name}
+              className="w-12 h-12 rounded-full object-cover border-2 border-zen-sand/70 shrink-0"
+              fallbackClassName="w-12 h-12 rounded-full bg-zen-matcha flex items-center justify-center font-serif text-lg font-bold shrink-0"
+            />
             <div>
               <p className="font-serif text-lg font-semibold leading-tight">
                 {memberProfile.full_name}

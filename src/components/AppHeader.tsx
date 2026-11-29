@@ -2,6 +2,7 @@ import React from 'react';
 import { LogIn, Globe } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
+import { MemberAvatar } from './MemberAvatar';
 import type { WebMember } from '../types';
 
 interface AppHeaderProps {
@@ -64,17 +65,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               onClick={onGoToAccount}
               className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-white border border-zen-sand/60 hover:border-zen-matcha transition-colors"
             >
-              {memberProfile?.avatar_url ? (
-                <img
-                  src={memberProfile.avatar_url}
-                  alt={memberProfile.full_name}
-                  className="w-6 h-6 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-6 h-6 rounded-full bg-zen-matcha text-white text-xs font-semibold flex items-center justify-center">
-                  {(memberProfile?.full_name || 'M').charAt(0).toUpperCase()}
-                </div>
-              )}
+              <MemberAvatar
+                src={memberProfile?.avatar_url}
+                name={memberProfile?.full_name}
+                className="w-6 h-6 rounded-full object-cover shrink-0"
+                fallbackClassName="w-6 h-6 rounded-full bg-zen-matcha text-white text-xs font-semibold flex items-center justify-center shrink-0"
+              />
               <span className="text-xs font-medium text-zen-charcoal max-w-[90px] truncate hidden sm:inline">
                 {memberProfile?.full_name || 'Member'}
               </span>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Globe, LogIn, LogOut, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
+import { MemberAvatar } from '../components/MemberAvatar';
 import type { WebMember } from '../types';
 
 interface AccountPageProps {
@@ -29,17 +30,12 @@ export const AccountPage: React.FC<AccountPageProps> = ({
 
       {/* Member Identity Card */}
       <div className="bg-white rounded-3xl p-5 border border-zen-sand/50 shadow-sm flex items-center gap-4">
-        {isAuthenticated && memberProfile?.avatar_url ? (
-          <img
-            src={memberProfile.avatar_url}
-            alt={memberProfile.full_name}
-            className="w-14 h-14 rounded-full object-cover border border-zen-sand"
-          />
-        ) : (
-          <div className="w-14 h-14 rounded-full bg-zen-matcha/15 text-zen-moss flex items-center justify-center font-serif text-xl font-bold">
-            {(memberProfile?.full_name || 'G').charAt(0).toUpperCase()}
-          </div>
-        )}
+        <MemberAvatar
+          src={isAuthenticated ? memberProfile?.avatar_url : null}
+          name={isAuthenticated ? memberProfile?.full_name : 'Guest'}
+          className="w-14 h-14 rounded-full object-cover border border-zen-sand shrink-0"
+          fallbackClassName="w-14 h-14 rounded-full bg-zen-matcha/15 text-zen-moss flex items-center justify-center font-serif text-xl font-bold shrink-0"
+        />
         <div className="min-w-0 flex-1">
           <p className="font-serif text-lg font-semibold text-zen-charcoal truncate">
             {isAuthenticated ? memberProfile?.full_name || 'Member' : copy.guestStatus}
