@@ -89,7 +89,7 @@ export const HeroSection: React.FC<HeroSectionProps> = () => {
             </div>
             <div>
               <p className="text-xs uppercase font-semibold text-[#F8F5F1] tracking-wider">{t.hero.trustSuites}</p>
-              <p className="text-[11px] text-[#D2C0A7]/80">{language === 'en' ? 'Serene & Clean Sanctuary' : 'Higienis, Tenang & Elegan'}</p>
+              <p className="text-[11px] text-[#D2C0A7]/80">{language === 'en' ? 'Serene, Clean & Private' : 'Higienis, Tenang & Elegan'}</p>
             </div>
           </div>
         </div>

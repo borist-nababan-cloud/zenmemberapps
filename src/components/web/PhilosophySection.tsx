@@ -41,7 +41,7 @@ export const PhilosophySection: React.FC = () => {
                 </p>
                 <p className="font-serif text-lg italic text-[#F8F5F1]">
                   {language === 'en'
-                    ? '"A peaceful body is the true sanctuary of a calm mind."'
+                    ? '"A peaceful body is the true home of a calm mind."'
                     : '"Tubuh yang tenang adalah rumah bagi pikiran yang damai."'}
                 </p>
               </div>
