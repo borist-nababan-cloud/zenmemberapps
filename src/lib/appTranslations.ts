@@ -109,7 +109,7 @@ export const appCopy: Record<
     },
     login: {
       welcomeBadge: 'Zen Family Spa & Reflexology',
-      title: 'Your Sanctuary Awaits',
+      title: 'Your Serenity Awaits',
       subtitle: 'Sign in to access your Digital Member Card, personalized wellness preferences, and visit history.',
       googleBtn: 'Continue with Google',
       appleBtn: 'Sign in with Apple',

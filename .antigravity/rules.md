@@ -19,6 +19,7 @@
   - Linen Background: `#F8F5F1`
   - River Stone Text: `#3C3C32`
 - **Typography**: `Playfair Display` (serif headings) and `Plus Jakarta Sans` (clean sans-serif body).
+- **Competitor Brand Exclusion**: NEVER use the word **"Sanctuary"** anywhere in UI copy, translations, metadata, or documentation (competitor brand name). Use Zen-aligned terms such as **"Serenity"**, **"Tranquility"**, or **"Calm"** instead.
 - **Main Display Parity with Web Static (`frontend\website`)**:
   - The main/home showcase mirrors the exact core content sections of `frontend\website` adapted for mobile-first app UX (with `safe-area-inset` & app navigation):
     - Hero Section, News & Promo (`web_news_promo`), Philosophy, Services (`web_services` + `web_outlet_services` enforcing **Zero-Price Standard**), Outlets & Facilities (`master_outlet` + `web_outlet_facilities`), Gallery (`web_galleries`), Testimonials (`web_testimonials`), Footer (`kode_outlet = '111'`), and CRM Chat (`web_chat_*`).
