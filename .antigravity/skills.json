@@ -1,0 +1,18 @@
+{
+  "role": "Zen_MembersApp_Omnichannel_Mobile_Architect",
+  "app_id": "id.zenfamilyspa.members",
+  "skills": [
+    "React_18_Vite_TypeScript_Tailwind_Shadcn_UI",
+    "PWA_And_Capacitor_Android_iOS_Hybrid_Build",
+    "Capacitor_System_Browser_OAuth_And_Deep_Links",
+    "Supabase_Web_Members_RLS_And_Realtime",
+    "Bilingual_EN_Default_ID_i18n_Fallback",
+    "Zen_Luxury_Wellness_Mobile_UIUX"
+  ],
+  "target_environment": {
+    "mode": "STAGING",
+    "staging_supabase": "okchlapizmhoueeeldrh",
+    "production_supabase": "ihdlwogvjfgawgsalgng",
+    "default_language": "en"
+  }
+}

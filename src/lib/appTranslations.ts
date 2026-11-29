@@ -1,0 +1,291 @@
+import type { Language } from './i18n';
+
+export const appCopy: Record<
+  Language,
+  {
+    stagingBadge: string;
+    bottomNav: {
+      home: string;
+      card: string;
+      wellness: string;
+      activity: string;
+      account: string;
+    };
+    login: {
+      welcomeBadge: string;
+      title: string;
+      subtitle: string;
+      googleBtn: string;
+      appleBtn: string;
+      appleSoonToast: string;
+      appleSoonDesc: string;
+      guestBtn: string;
+      termsNote: string;
+      signingIn: string;
+    };
+    authGate: {
+      title: string;
+      desc: string;
+      loginNow: string;
+    };
+    card: {
+      title: string;
+      subtitle: string;
+      memberSince: string;
+      memberCode: string;
+      tierLabel: string;
+      pointsLabel: string;
+      scanInstruction: string;
+      preferredBranch: string;
+      notSet: string;
+      bookingSoonTitle: string;
+      bookingSoonDesc: string;
+    };
+    wellness: {
+      title: string;
+      subtitle: string;
+      personalInfo: string;
+      fullName: string;
+      phoneWa: string;
+      phonePlaceholder: string;
+      phoneInUse: string;
+      birthDate: string;
+      gender: string;
+      genderNone: string;
+      genderMale: string;
+      genderFemale: string;
+      city: string;
+      preferredOutlet: string;
+      selectOutlet: string;
+      preferencesTitle: string;
+      pressureLevel: string;
+      pressureSoft: string;
+      pressureMedium: string;
+      pressureHard: string;
+      therapistGender: string;
+      therapistAny: string;
+      therapistFemale: string;
+      therapistMale: string;
+      allergies: string;
+      allergiesPlaceholder: string;
+      medicalConditions: string;
+      medicalPlaceholder: string;
+      saveBtn: string;
+      saving: string;
+      saveSuccess: string;
+      saveError: string;
+    };
+    activity: {
+      title: string;
+      subtitle: string;
+      ratingsTab: string;
+      reviewsTab: string;
+      emptyRatings: string;
+      emptyReviews: string;
+      published: string;
+      pendingMod: string;
+      writeReviewCta: string;
+    };
+    account: {
+      title: string;
+      subtitle: string;
+      languageLabel: string;
+      languageDesc: string;
+      appInfo: string;
+      logoutBtn: string;
+      loginBtn: string;
+      guestStatus: string;
+    };
+  }
+> = {
+  en: {
+    stagingBadge: 'STAGING MODE',
+    bottomNav: {
+      home: 'Home',
+      card: 'Member Card',
+      wellness: 'Wellness',
+      activity: 'Activity',
+      account: 'Account',
+    },
+    login: {
+      welcomeBadge: 'Zen Family Spa & Reflexology',
+      title: 'Your Sanctuary Awaits',
+      subtitle: 'Sign in to access your Digital Member Card, personalized wellness preferences, and visit history.',
+      googleBtn: 'Continue with Google',
+      appleBtn: 'Sign in with Apple',
+      appleSoonToast: 'Sign in with Apple — Coming Soon',
+      appleSoonDesc: 'This feature will be updated soon. Please use Google Sign-In for now.',
+      guestBtn: 'Explore as Guest',
+      termsNote: 'By signing in, you agree to Zen Family Spa membership terms & privacy policy.',
+      signingIn: 'Connecting to Google...',
+    },
+    authGate: {
+      title: 'Member Sign-In Required',
+      desc: 'Sign in with your Google account to unlock your Digital Member Card, wellness preferences, and history.',
+      loginNow: 'Sign In Now',
+    },
+    card: {
+      title: 'Digital Member Card',
+      subtitle: 'Show this QR code at reception upon arrival',
+      memberSince: 'Member Since',
+      memberCode: 'Member ID',
+      tierLabel: 'Tier',
+      pointsLabel: 'Points',
+      scanInstruction: 'Present this QR code to our reception desk for quick member verification.',
+      preferredBranch: 'Preferred Branch',
+      notSet: 'Not selected yet',
+      bookingSoonTitle: 'Online Booking & Digital Gift Certificates',
+      bookingSoonDesc: 'Reservation requests (with reception approval) and Digital GC purchases will be available in the next update.',
+    },
+    wellness: {
+      title: 'Wellness & Profile',
+      subtitle: 'Personalize your massage pressure, allergies, and preferred branch',
+      personalInfo: 'Personal Information',
+      fullName: 'Full Name',
+      phoneWa: 'WhatsApp Number',
+      phonePlaceholder: 'e.g. 081234567890',
+      phoneInUse: 'This WhatsApp number is already registered to another member account.',
+      birthDate: 'Date of Birth',
+      gender: 'Gender',
+      genderNone: 'Prefer not to say',
+      genderMale: 'Male',
+      genderFemale: 'Female',
+      city: 'City',
+      preferredOutlet: 'Preferred Branch',
+      selectOutlet: 'Select a branch...',
+      preferencesTitle: 'Treatment Preferences',
+      pressureLevel: 'Massage Pressure Level',
+      pressureSoft: 'Soft',
+      pressureMedium: 'Medium',
+      pressureHard: 'Hard',
+      therapistGender: 'Preferred Therapist Gender',
+      therapistAny: 'Any',
+      therapistFemale: 'Female',
+      therapistMale: 'Male',
+      allergies: 'Allergies / Sensitivities',
+      allergiesPlaceholder: 'e.g. Sensitive to lavender oil, lemongrass...',
+      medicalConditions: 'Medical Conditions / Notes',
+      medicalPlaceholder: 'e.g. Lower back pain, pregnancy, high blood pressure...',
+      saveBtn: 'Save Profile & Preferences',
+      saving: 'Saving...',
+      saveSuccess: 'Your profile and wellness preferences have been saved.',
+      saveError: 'Failed to save changes. Please try again.',
+    },
+    activity: {
+      title: 'My Activity',
+      subtitle: 'Your visit ratings and published spa reviews',
+      ratingsTab: 'Visit Ratings',
+      reviewsTab: 'Public Reviews',
+      emptyRatings: 'You have not submitted any visit ratings yet.',
+      emptyReviews: 'You have not written any public reviews yet.',
+      published: 'Published',
+      pendingMod: 'Pending Review',
+      writeReviewCta: 'Write a Review',
+    },
+    account: {
+      title: 'Account & Settings',
+      subtitle: 'Manage your session and language preference',
+      languageLabel: 'App Language',
+      languageDesc: 'Switch between English (Default) and Bahasa Indonesia',
+      appInfo: 'Zen Members App • Staging Preview',
+      logoutBtn: 'Sign Out',
+      loginBtn: 'Sign In as Member',
+      guestStatus: 'Browsing as Guest',
+    },
+  },
+  id: {
+    stagingBadge: 'MODE STAGING',
+    bottomNav: {
+      home: 'Beranda',
+      card: 'Kartu Member',
+      wellness: 'Wellness',
+      activity: 'Aktivitas',
+      account: 'Akun',
+    },
+    login: {
+      welcomeBadge: 'Zen Family Spa & Reflexology',
+      title: 'Ketenangan Anda Menanti',
+      subtitle: 'Masuk untuk mengakses Kartu Member Digital, preferensi pijat pribadi, dan riwayat kunjungan Anda.',
+      googleBtn: 'Lanjutkan dengan Google',
+      appleBtn: 'Masuk dengan Apple',
+      appleSoonToast: 'Masuk dengan Apple — Segera Hadir',
+      appleSoonDesc: 'Fitur ini akan segera diperbarui. Silakan gunakan masuk dengan Google untuk saat ini.',
+      guestBtn: 'Jelajahi sebagai Tamu',
+      termsNote: 'Dengan masuk, Anda menyetujui ketentuan keanggotaan & kebijakan privasi Zen Family Spa.',
+      signingIn: 'Menghubungkan ke Google...',
+    },
+    authGate: {
+      title: 'Perlu Masuk sebagai Member',
+      desc: 'Masuk dengan akun Google Anda untuk membuka Kartu Member Digital, preferensi wellness, dan riwayat kunjungan.',
+      loginNow: 'Masuk Sekarang',
+    },
+    card: {
+      title: 'Kartu Member Digital',
+      subtitle: 'Tunjukkan kode QR ini kepada resepsionis saat tiba',
+      memberSince: 'Member Sejak',
+      memberCode: 'ID Member',
+      tierLabel: 'Tingkat',
+      pointsLabel: 'Poin',
+      scanInstruction: 'Tunjukkan kode QR ini di meja resepsionis untuk verifikasi keanggotaan dengan cepat.',
+      preferredBranch: 'Cabang Favorit',
+      notSet: 'Belum dipilih',
+      bookingSoonTitle: 'Booking Online & Gift Certificate Digital',
+      bookingSoonDesc: 'Pengajuan reservasi (dengan persetujuan resepsionis) dan pembelian GC Digital akan tersedia pada pembaruan berikutnya.',
+    },
+    wellness: {
+      title: 'Wellness & Profil',
+      subtitle: 'Atur preferensi tekanan pijat, alergi, dan cabang favorit Anda',
+      personalInfo: 'Informasi Pribadi',
+      fullName: 'Nama Lengkap',
+      phoneWa: 'Nomor WhatsApp',
+      phonePlaceholder: 'cth. 081234567890',
+      phoneInUse: 'Nomor WhatsApp ini sudah terdaftar pada akun member lain.',
+      birthDate: 'Tanggal Lahir',
+      gender: 'Jenis Kelamin',
+      genderNone: 'Tidak ingin menyebutkan',
+      genderMale: 'Pria',
+      genderFemale: 'Wanita',
+      city: 'Kota',
+      preferredOutlet: 'Cabang Favorit',
+      selectOutlet: 'Pilih cabang...',
+      preferencesTitle: 'Preferensi Perawatan',
+      pressureLevel: 'Tingkat Tekanan Pijatan',
+      pressureSoft: 'Lembut',
+      pressureMedium: 'Sedang',
+      pressureHard: 'Kuat',
+      therapistGender: 'Preferensi Gender Terapis',
+      therapistAny: 'Bebas',
+      therapistFemale: 'Wanita',
+      therapistMale: 'Pria',
+      allergies: 'Alergi / Sensitivitas',
+      allergiesPlaceholder: 'cth. Sensitif terhadap minyak lavender, serai...',
+      medicalConditions: 'Kondisi Medis / Catatan Khusus',
+      medicalPlaceholder: 'cth. Nyeri punggung bawah, hamil, hipertensi...',
+      saveBtn: 'Simpan Profil & Preferensi',
+      saving: 'Menyimpan...',
+      saveSuccess: 'Profil dan preferensi wellness Anda berhasil disimpan.',
+      saveError: 'Gagal menyimpan perubahan. Silakan coba lagi.',
+    },
+    activity: {
+      title: 'Aktivitas Saya',
+      subtitle: 'Riwayat penilaian kunjungan dan ulasan spa Anda',
+      ratingsTab: 'Rating Kunjungan',
+      reviewsTab: 'Ulasan Publik',
+      emptyRatings: 'Anda belum pernah mengirimkan rating kunjungan.',
+      emptyReviews: 'Anda belum menulis ulasan publik.',
+      published: 'Tayang',
+      pendingMod: 'Menunggu Moderasi',
+      writeReviewCta: 'Tulis Ulasan',
+    },
+    account: {
+      title: 'Akun & Pengaturan',
+      subtitle: 'Kelola sesi akun dan pilihan bahasa aplikasi',
+      languageLabel: 'Bahasa Aplikasi',
+      languageDesc: 'Ubah antara English (Bawaan) dan Bahasa Indonesia',
+      appInfo: 'Zen Members App • Pratinjau Staging',
+      logoutBtn: 'Keluar',
+      loginBtn: 'Masuk sebagai Member',
+      guestStatus: 'Menjelajah sebagai Tamu',
+    },
+  },
+};
