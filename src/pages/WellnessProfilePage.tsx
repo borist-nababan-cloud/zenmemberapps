@@ -1,13 +1,30 @@
 import React, { useEffect, useState } from 'react';
-import { Check, HeartHandshake, Loader2, Lock, UserCheck } from 'lucide-react';
+import {
+  BellRing,
+  Check,
+  CheckCircle2,
+  Clock,
+  HeartHandshake,
+  Loader2,
+  Lock,
+  MessageCircle,
+  RefreshCw,
+  ShieldAlert,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
 import {
   checkMemberPhoneWaAvailable,
+  getMyLatestWaChangeRequest,
+  sendWaOtp,
+  submitWaChangeRequest,
   updateMemberWellnessAndProfile,
+  verifyWaOtp,
 } from '../lib/supabaseClient';
-import type { Outlet, WebMember, WellnessNotes } from '../types';
+import type { Outlet, WaChangeRequest, WebMember, WellnessNotes } from '../types';
 
 interface WellnessProfilePageProps {
   memberProfile: WebMember | null;
@@ -40,6 +57,22 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
   const [medicalConditions, setMedicalConditions] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
+  // WhatsApp OTP verification state
+  const [otpStepOpen, setOtpStepOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
+  // Request Change WA Number modal state
+  const [latestChangeReq, setLatestChangeReq] = useState<WaChangeRequest | null>(null);
+  const [changeModalOpen, setChangeModalOpen] = useState(false);
+  const [newWaInput, setNewWaInput] = useState('');
+  const [changeReasonInput, setChangeReasonInput] = useState('');
+  const [isSubmittingChange, setIsSubmittingChange] = useState(false);
+
+  const isWaVerified = Boolean(memberProfile?.phone_otentication);
+
   useEffect(() => {
     if (!memberProfile) return;
     setFullName(memberProfile.full_name || '');
@@ -53,7 +86,17 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
     setTherapistGender(notes.preferred_therapist_gender || 'any');
     setAllergies(notes.allergies || '');
     setMedicalConditions(notes.medical_conditions || '');
+
+    if (memberProfile.phone_otentication) {
+      getMyLatestWaChangeRequest(memberProfile.id).then(setLatestChangeReq);
+    }
   }, [memberProfile]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => prev - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
 
   if (!isAuthenticated || !memberProfile) {
     return (
@@ -78,12 +121,82 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
     );
   }
 
+  const handleSendOtp = async () => {
+    const cleanPhone = phoneWa.trim();
+    if (!cleanPhone) {
+      toast.error(copy.phonePlaceholder);
+      return;
+    }
+    setIsSendingOtp(true);
+    try {
+      const res = await sendWaOtp(cleanPhone);
+      setPhoneWa(res.phone_wa);
+      setOtpStepOpen(true);
+      setResendCooldown(60);
+      toast.success(copy.waOtpSent);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : copy.saveError);
+    } finally {
+      setIsSendingOtp(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    if (otpCode.replace(/\D/g, '').length !== 6) {
+      toast.error(copy.waOtpPlaceholder);
+      return;
+    }
+    setIsVerifyingOtp(true);
+    try {
+      const updated = await verifyWaOtp(phoneWa.trim(), otpCode.trim());
+      onProfileUpdated(updated);
+      setOtpStepOpen(false);
+      setOtpCode('');
+      toast.success(copy.waVerifySuccess);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : copy.saveError);
+    } finally {
+      setIsVerifyingOtp(false);
+    }
+  };
+
+  const handleSubmitWaChangeRequest = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newWaInput.trim() || !changeReasonInput.trim()) return;
+    setIsSubmittingChange(true);
+    try {
+      const cleanNew = newWaInput.trim();
+      const available = await checkMemberPhoneWaAvailable(memberProfile.id, cleanNew);
+      if (!available) {
+        toast.error(copy.phoneInUse);
+        setIsSubmittingChange(false);
+        return;
+      }
+      const req = await submitWaChangeRequest({
+        memberId: memberProfile.id,
+        authUserId: memberProfile.auth_user_id,
+        oldPhoneWa: memberProfile.phone_wa || phoneWa,
+        newPhoneWa: cleanNew,
+        reason: changeReasonInput,
+      });
+      setLatestChangeReq(req);
+      setChangeModalOpen(false);
+      setNewWaInput('');
+      setChangeReasonInput('');
+      toast.success(copy.waChangeSuccess);
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : copy.saveError);
+    } finally {
+      setIsSubmittingChange(false);
+    }
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     try {
       const cleanPhone = phoneWa.trim();
-      if (cleanPhone && cleanPhone !== (memberProfile.phone_wa || '').trim()) {
+      if (!isWaVerified && cleanPhone && cleanPhone !== (memberProfile.phone_wa || '').trim()) {
         const available = await checkMemberPhoneWaAvailable(memberProfile.id, cleanPhone);
         if (!available) {
           toast.error(copy.phoneInUse);
@@ -94,7 +207,7 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
 
       const updated = await updateMemberWellnessAndProfile(memberProfile.auth_user_id, {
         full_name: fullName.trim() || memberProfile.full_name,
-        phone_wa: cleanPhone || null,
+        ...(isWaVerified ? {} : { phone_wa: cleanPhone || null }),
         birth_date: birthDate || null,
         gender: gender || null,
         city: city.trim() || null,
@@ -124,6 +237,19 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
         <p className="text-sm text-zen-charcoal/70">{copy.subtitle}</p>
       </div>
 
+      {/* Future Member ID & Digital Receipt Announcement */}
+      <div className="mb-5 rounded-2xl bg-zen-matcha/10 border border-zen-matcha/30 p-4 flex items-start gap-3">
+        <div className="w-8 h-8 rounded-xl bg-zen-matcha text-white flex items-center justify-center shrink-0 mt-0.5">
+          <BellRing className="w-4 h-4" />
+        </div>
+        <div>
+          <p className="text-xs font-semibold text-zen-moss">{copy.waFutureNotifTitle}</p>
+          <p className="text-xs text-zen-charcoal/80 mt-0.5 leading-relaxed">
+            {copy.waFutureNotifDesc}
+          </p>
+        </div>
+      </div>
+
       <form onSubmit={handleSave} className="space-y-5">
         {/* Personal Info */}
         <section className="bg-white rounded-3xl p-5 border border-zen-sand/50 shadow-sm space-y-4">
@@ -145,20 +271,122 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
-                {copy.phoneWa}
-              </label>
-              <input
-                type="tel"
-                value={phoneWa}
-                onChange={(e) => setPhoneWa(e.target.value)}
-                placeholder={copy.phonePlaceholder}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
-              />
+          {/* WhatsApp Verification & Lock Section */}
+          <div className="rounded-2xl border border-zen-sand/60 bg-zen-linen/30 p-3.5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-medium text-zen-charcoal/85">{copy.phoneWa}</label>
+              {isWaVerified ? (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+                  <CheckCircle2 className="w-3 h-3" />
+                  {copy.waVerifiedBadge}
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">
+                  <ShieldAlert className="w-3 h-3" />
+                  {copy.waUnverifiedBadge}
+                </span>
+              )}
             </div>
 
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1">
+                <input
+                  type="tel"
+                  disabled={isWaVerified}
+                  value={phoneWa}
+                  onChange={(e) => setPhoneWa(e.target.value)}
+                  placeholder={copy.phonePlaceholder}
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
+                    isWaVerified
+                      ? 'bg-stone-100 border-stone-200 text-zen-charcoal/70 cursor-not-allowed pr-9'
+                      : 'bg-white border-zen-sand/70 focus:border-zen-matcha'
+                  }`}
+                />
+                {isWaVerified && (
+                  <Lock className="w-4 h-4 text-zen-charcoal/45 absolute right-3 top-1/2 -translate-y-1/2" />
+                )}
+              </div>
+
+              {!isWaVerified && (
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={isSendingOtp || resendCooldown > 0}
+                  className="px-4 py-2.5 rounded-xl bg-zen-matcha hover:bg-zen-moss text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60 shrink-0"
+                >
+                  {isSendingOtp ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <MessageCircle className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {isSendingOtp
+                      ? copy.waSendingOtp
+                      : resendCooldown > 0
+                        ? `${copy.waResendIn} ${resendCooldown}s`
+                        : otpStepOpen
+                          ? copy.waResendBtn
+                          : copy.waVerifyBtn}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* OTP Input Box */}
+            {!isWaVerified && otpStepOpen && (
+              <div className="pt-2 border-t border-zen-sand/50 flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                  placeholder={copy.waOtpPlaceholder}
+                  className="flex-1 px-3.5 py-2.5 rounded-xl border border-zen-matcha/60 bg-white text-sm font-mono tracking-widest text-center focus:outline-none focus:border-zen-moss"
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  disabled={isVerifyingOtp || otpCode.length !== 6}
+                  className="px-4 py-2.5 rounded-xl bg-zen-charcoal hover:bg-zen-moss text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 shrink-0"
+                >
+                  {isVerifyingOtp ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isVerifyingOtp ? copy.waVerifying : copy.waVerifyOtpBtn}</span>
+                </button>
+              </div>
+            )}
+
+            {/* Verified Lock Hint & Request Change WA Number */}
+            {isWaVerified && (
+              <div className="space-y-2 pt-1">
+                <p className="text-[11px] text-zen-charcoal/65">{copy.waLockedHint}</p>
+
+                {latestChangeReq?.status === 'PENDING' ? (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                    <Clock className="w-4 h-4 shrink-0" />
+                    <span>
+                      {copy.waPendingBanner.replace('{phone}', latestChangeReq.new_phone_wa)}
+                    </span>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setChangeModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-zen-sand/80 hover:border-zen-matcha text-zen-charcoal text-xs font-semibold transition-colors"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5 text-zen-matcha" />
+                    <span>{copy.waRequestChangeBtn}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
                 {copy.birthDate}
@@ -170,9 +398,7 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                 className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
                 {copy.gender}
@@ -187,7 +413,9 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                 <option value="male">{copy.genderMale}</option>
               </select>
             </div>
+          </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
                 {copy.city}
@@ -199,24 +427,24 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                 className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
               />
             </div>
-          </div>
 
-          <div>
-            <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
-              {copy.preferredOutlet}
-            </label>
-            <select
-              value={preferredOutlet}
-              onChange={(e) => setPreferredOutlet(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
-            >
-              <option value="">{copy.selectOutlet}</option>
-              {outlets.map((outlet) => (
-                <option key={outlet.kode_outlet} value={outlet.kode_outlet}>
-                  {outlet.name_outlet} {outlet.city ? `(${outlet.city})` : ''}
-                </option>
-              ))}
-            </select>
+            <div>
+              <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
+                {copy.preferredOutlet}
+              </label>
+              <select
+                value={preferredOutlet}
+                onChange={(e) => setPreferredOutlet(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
+              >
+                <option value="">{copy.selectOutlet}</option>
+                {outlets.map((outlet) => (
+                  <option key={outlet.kode_outlet} value={outlet.kode_outlet}>
+                    {outlet.name_outlet} {outlet.city ? `(${outlet.city})` : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </section>
 
@@ -319,6 +547,74 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
           <span>{isSaving ? copy.saving : copy.saveBtn}</span>
         </button>
       </form>
+
+      {/* Request Change WA Number Modal */}
+      {changeModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-zen-sand/60 shadow-xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {copy.waChangeModalTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setChangeModalOpen(false)}
+                className="p-1.5 rounded-full hover:bg-zen-linen text-zen-charcoal/60"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmitWaChangeRequest} className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
+                  {copy.waChangeNewLabel}
+                </label>
+                <input
+                  type="tel"
+                  required
+                  value={newWaInput}
+                  onChange={(e) => setNewWaInput(e.target.value)}
+                  placeholder={copy.phonePlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-zen-charcoal/80 mb-1">
+                  {copy.waChangeReasonLabel}
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={changeReasonInput}
+                  onChange={(e) => setChangeReasonInput(e.target.value)}
+                  placeholder={copy.waChangeReasonPlaceholder}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zen-sand/70 bg-zen-linen/40 text-sm focus:outline-none focus:border-zen-matcha"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setChangeModalOpen(false)}
+                  className="px-4 py-2.5 rounded-xl border border-zen-sand/70 text-xs font-semibold text-zen-charcoal"
+                >
+                  {copy.waChangeCancel}
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingChange}
+                  className="px-4 py-2.5 rounded-xl bg-zen-matcha hover:bg-zen-moss text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-60"
+                >
+                  {isSubmittingChange && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{copy.waChangeSubmitBtn}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

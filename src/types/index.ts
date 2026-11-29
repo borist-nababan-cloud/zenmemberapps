@@ -145,6 +145,18 @@ export interface MemberRatingItem {
   created_at: string;
 }
 
+export interface WaChangeRequest {
+  id: string;
+  member_id: string;
+  auth_user_id: string;
+  old_phone_wa: string;
+  new_phone_wa: string;
+  reason: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  review_notes?: string | null;
+  created_at: string;
+}
+
 export interface WebTestimonial {
   id: string;
   auth_user_id: string;

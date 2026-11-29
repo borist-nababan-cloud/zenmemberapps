@@ -9,6 +9,7 @@ import type {
   WebMember,
   WellnessNotes,
   MemberRatingItem,
+  WaChangeRequest,
   WebTestimonial,
   ChatRoom,
   ChatMessage,
@@ -1276,6 +1277,86 @@ export async function getMyMemberTestimonials(authUserId: string): Promise<WebTe
     return [];
   }
   return (data || []) as WebTestimonial[];
+}
+
+/**
+ * Send 6-digit WhatsApp OTP via Fonnte Edge Function (`send-wa-otp`)
+ */
+export async function sendWaOtp(phoneWa: string): Promise<{ phone_wa: string; expires_in_seconds: number }> {
+  const { data, error } = await supabase.functions.invoke('send-wa-otp', {
+    body: { phone_wa: phoneWa },
+  });
+  if (error) {
+    throw new Error(error.message || 'Failed to send OTP');
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data as { phone_wa: string; expires_in_seconds: number };
+}
+
+/**
+ * Verify 6-digit WhatsApp OTP via Edge Function (`verify-wa-otp`)
+ */
+export async function verifyWaOtp(phoneWa: string, otp: string): Promise<WebMember> {
+  const { data, error } = await supabase.functions.invoke('verify-wa-otp', {
+    body: { phone_wa: phoneWa, otp },
+  });
+  if (error) {
+    throw new Error(error.message || 'Failed to verify OTP');
+  }
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+  return data.member as WebMember;
+}
+
+/**
+ * Fetch latest WhatsApp change request for the member
+ */
+export async function getMyLatestWaChangeRequest(memberId: string): Promise<WaChangeRequest | null> {
+  const { data, error } = await supabase
+    .from('web_wa_change_requests')
+    .select('*')
+    .eq('member_id', memberId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.warn('Error fetching WA change request:', error.message);
+    return null;
+  }
+  return data as WaChangeRequest | null;
+}
+
+/**
+ * Submit a request to change a locked/verified WhatsApp number (for WHMS admin approval)
+ */
+export async function submitWaChangeRequest(params: {
+  memberId: string;
+  authUserId: string;
+  oldPhoneWa: string;
+  newPhoneWa: string;
+  reason: string;
+}): Promise<WaChangeRequest> {
+  const { data, error } = await supabase
+    .from('web_wa_change_requests')
+    .insert({
+      member_id: params.memberId,
+      auth_user_id: params.authUserId,
+      old_phone_wa: params.oldPhoneWa,
+      new_phone_wa: params.newPhoneWa,
+      reason: params.reason.trim(),
+      status: 'PENDING',
+    })
+    .select('*')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+  return data as WaChangeRequest;
 }
 
 

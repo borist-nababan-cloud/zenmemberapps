@@ -74,6 +74,29 @@ export const appCopy: Record<
       saving: string;
       saveSuccess: string;
       saveError: string;
+      waVerifiedBadge: string;
+      waUnverifiedBadge: string;
+      waVerifyBtn: string;
+      waSendingOtp: string;
+      waOtpSent: string;
+      waOtpPlaceholder: string;
+      waVerifyOtpBtn: string;
+      waVerifying: string;
+      waVerifySuccess: string;
+      waResendIn: string;
+      waResendBtn: string;
+      waLockedHint: string;
+      waFutureNotifTitle: string;
+      waFutureNotifDesc: string;
+      waRequestChangeBtn: string;
+      waPendingBanner: string;
+      waChangeModalTitle: string;
+      waChangeNewLabel: string;
+      waChangeReasonLabel: string;
+      waChangeReasonPlaceholder: string;
+      waChangeSubmitBtn: string;
+      waChangeSuccess: string;
+      waChangeCancel: string;
     };
     activity: {
       title: string;
@@ -170,6 +193,29 @@ export const appCopy: Record<
       saving: 'Saving...',
       saveSuccess: 'Your profile and wellness preferences have been saved.',
       saveError: 'Failed to save changes. Please try again.',
+      waVerifiedBadge: 'Verified',
+      waUnverifiedBadge: 'Not Verified',
+      waVerifyBtn: 'Verify via WhatsApp',
+      waSendingOtp: 'Sending OTP...',
+      waOtpSent: 'A 6-digit OTP has been sent to your WhatsApp.',
+      waOtpPlaceholder: 'Enter 6-digit OTP',
+      waVerifyOtpBtn: 'Confirm OTP',
+      waVerifying: 'Verifying...',
+      waVerifySuccess: 'WhatsApp verified and locked to your member account.',
+      waResendIn: 'Resend in',
+      waResendBtn: 'Resend OTP',
+      waLockedHint: 'Verified WhatsApp number is locked for your account security.',
+      waFutureNotifTitle: 'Future Member ID & Digital Receipts',
+      waFutureNotifDesc: 'In future updates, your verified WhatsApp number will serve as your official Member ID and all transaction receipts will be sent directly to this number.',
+      waRequestChangeBtn: 'Request Change WA Number',
+      waPendingBanner: 'Change request to {phone} is pending admin review.',
+      waChangeModalTitle: 'Request WhatsApp Number Change',
+      waChangeNewLabel: 'New WhatsApp Number',
+      waChangeReasonLabel: 'Reason for Change',
+      waChangeReasonPlaceholder: 'e.g. Lost SIM card or switched to a new personal number...',
+      waChangeSubmitBtn: 'Submit Request',
+      waChangeSuccess: 'Your WhatsApp change request has been submitted for admin review.',
+      waChangeCancel: 'Cancel',
     },
     activity: {
       title: 'My Activity',
@@ -265,6 +311,29 @@ export const appCopy: Record<
       saving: 'Menyimpan...',
       saveSuccess: 'Profil dan preferensi wellness Anda berhasil disimpan.',
       saveError: 'Gagal menyimpan perubahan. Silakan coba lagi.',
+      waVerifiedBadge: 'Terverifikasi',
+      waUnverifiedBadge: 'Belum Verifikasi',
+      waVerifyBtn: 'Verifikasi via WhatsApp',
+      waSendingOtp: 'Mengirim OTP...',
+      waOtpSent: 'Kode OTP 6 digit telah dikirim ke WhatsApp Anda.',
+      waOtpPlaceholder: 'Masukkan 6 digit OTP',
+      waVerifyOtpBtn: 'Konfirmasi OTP',
+      waVerifying: 'Memverifikasi...',
+      waVerifySuccess: 'Nomor WhatsApp terverifikasi dan dikunci ke akun member Anda.',
+      waResendIn: 'Kirim ulang dalam',
+      waResendBtn: 'Kirim Ulang OTP',
+      waLockedHint: 'Nomor WhatsApp terverifikasi dikunci demi keamanan akun Anda.',
+      waFutureNotifTitle: 'ID Member & Struk Digital Masa Mendatang',
+      waFutureNotifDesc: 'Pada pembaruan mendatang, nomor WhatsApp terverifikasi ini akan menjadi ID Member resmi Anda dan seluruh struk transaksi akan dikirim ke nomor ini.',
+      waRequestChangeBtn: 'Ajukan Ubah Nomor WA',
+      waPendingBanner: 'Permintaan ubah nomor ke {phone} sedang menunggu peninjauan admin.',
+      waChangeModalTitle: 'Ajukan Perubahan Nomor WhatsApp',
+      waChangeNewLabel: 'Nomor WhatsApp Baru',
+      waChangeReasonLabel: 'Alasan Perubahan',
+      waChangeReasonPlaceholder: 'cth. Nomor lama hilang atau ganti nomor pribadi baru...',
+      waChangeSubmitBtn: 'Kirim Pengajuan',
+      waChangeSuccess: 'Pengajuan perubahan nomor WhatsApp berhasil dikirim untuk ditinjau admin.',
+      waChangeCancel: 'Batal',
     },
     activity: {
       title: 'Aktivitas Saya',
