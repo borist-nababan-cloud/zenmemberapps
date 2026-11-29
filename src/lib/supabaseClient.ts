@@ -48,14 +48,30 @@ async function resilientAuthLock<R>(
   }
 
   if (acquireTimeout === 0) {
-    return navigator.locks.request(name, { ifAvailable: true }, async (lock) => {
-      if (!lock) {
-        const err = new Error('Lock not immediately available');
-        err.name = 'AbortError';
-        throw err;
+    try {
+      return await navigator.locks.request(
+        name,
+        { mode: 'exclusive', ifAvailable: true },
+        async (lock) => {
+          if (!lock) {
+            const err = new Error(
+              `Acquiring an exclusive Navigator LockManager lock "${name}" immediately failed`
+            ) as Error & { isAcquireTimeout?: boolean };
+            err.isAcquireTimeout = true;
+            throw err;
+          }
+          return await fn();
+        }
+      );
+    } catch (err) {
+      if (
+        err instanceof DOMException &&
+        (err.name === 'SecurityError' || err.name === 'NotSupportedError')
+      ) {
+        return processLockFallback(name, fn);
       }
-      return fn();
-    });
+      throw err;
+    }
   }
 
   const controller = new AbortController();
