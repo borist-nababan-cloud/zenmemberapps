@@ -80,6 +80,7 @@ export const appCopy: Record<
       waSendingOtp: string;
       waOtpSent: string;
       waOtpPlaceholder: string;
+  waVerifyNoSaveHint: string;
       waVerifyOtpBtn: string;
       waVerifying: string;
       waVerifySuccess: string;
@@ -199,6 +200,7 @@ export const appCopy: Record<
       waSendingOtp: 'Sending OTP...',
       waOtpSent: 'A 6-digit OTP has been sent to your WhatsApp.',
       waOtpPlaceholder: 'Enter 6-digit OTP',
+    waVerifyNoSaveHint: 'No need to save your profile first. Verifying this OTP saves your WhatsApp number automatically. Changing the number requires a new OTP.',
       waVerifyOtpBtn: 'Confirm OTP',
       waVerifying: 'Verifying...',
       waVerifySuccess: 'WhatsApp verified and locked to your member account.',
@@ -317,6 +319,7 @@ export const appCopy: Record<
       waSendingOtp: 'Mengirim OTP...',
       waOtpSent: 'Kode OTP 6 digit telah dikirim ke WhatsApp Anda.',
       waOtpPlaceholder: 'Masukkan 6 digit OTP',
+    waVerifyNoSaveHint: 'Tidak perlu menyimpan profil terlebih dahulu. Verifikasi OTP otomatis menyimpan nomor WhatsApp Anda. Mengganti nomor memerlukan OTP baru.',
       waVerifyOtpBtn: 'Konfirmasi OTP',
       waVerifying: 'Memverifikasi...',
       waVerifySuccess: 'Nomor WhatsApp terverifikasi dan dikunci ke akun member Anda.',

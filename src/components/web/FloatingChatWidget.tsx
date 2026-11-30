@@ -414,16 +414,17 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
 
   return (
     <>
-      {/* 1. Floating Launcher Button */}
-      <div className="fixed bottom-6 right-6 z-50 flex items-center">
+      {/* 1. Floating Launcher Button (icon-only, positioned above BottomNav) */}
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] right-4 sm:right-6 z-40 flex items-center">
         {!isOpen && (
           <button
             type="button"
             onClick={handleToggleOpen}
-            aria-label="Buka Live Chat Concierge"
-            className="group relative flex items-center gap-3 bg-[#889D35] hover:bg-[#6E8027] text-white py-3.5 px-5 rounded-full shadow-2xl hover:shadow-green-900/30 transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer border border-white/20"
+            aria-label={language === 'en' ? 'Open Live Chat Support' : 'Buka Live Chat Concierge'}
+            title={t.chat.title}
+            className="group relative flex items-center justify-center w-12 h-12 bg-[#889D35] hover:bg-[#6E8027] text-white rounded-full shadow-lg hover:shadow-green-900/30 transition-all duration-300 transform hover:scale-105 active:scale-95 cursor-pointer border border-white/25"
           >
-            <div className="relative">
+            <div className="relative flex items-center justify-center">
               <MessageSquare className="w-5 h-5 fill-current" />
               {unreadCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center animate-bounce">
@@ -432,18 +433,10 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
               )}
               {unreadCount === 0 && (
                 <>
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white rounded-full animate-ping" />
-                  <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-white rounded-full" />
+                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-ping" />
+                  <span className="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full" />
                 </>
               )}
-            </div>
-            <div className="flex flex-col text-left">
-              <span className="text-[10px] uppercase font-bold tracking-widest leading-tight text-white/90">
-                {t.chat.title}
-              </span>
-              <span className="text-xs font-semibold leading-tight">
-                {language === 'en' ? 'Live Chat Support' : 'Live Chat Resepsionis'}
-              </span>
             </div>
           </button>
         )}
@@ -451,7 +444,7 @@ export const FloatingChatWidget: React.FC<FloatingChatWidgetProps> = ({
 
       {/* 2. Floating Chat Window Panel */}
       {isOpen && (
-        <div className="fixed inset-x-3 bottom-4 sm:inset-x-auto sm:right-6 sm:bottom-6 z-50 sm:w-[410px] h-[580px] max-h-[88vh] bg-[#F8F5F1] rounded-3xl shadow-2xl border border-[#D2C0A7]/80 flex flex-col overflow-hidden animate-fadeIn font-sans selection:bg-[#889D35] selection:text-white">
+        <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] sm:inset-x-auto sm:right-6 sm:bottom-24 z-50 sm:w-[410px] h-[540px] max-h-[75vh] bg-[#F8F5F1] rounded-3xl shadow-2xl border border-[#D2C0A7]/80 flex flex-col overflow-hidden animate-fadeIn font-sans selection:bg-[#889D35] selection:text-white">
           {/* Header */}
           <div className="bg-[#3C3C32] text-white p-4 flex items-center justify-between border-b border-[#4A4A3E]">
             <div className="flex items-center gap-3">

@@ -1,6 +1,6 @@
 # Rencana Tugas & Implementasi: Zen Members App (`frontend\membersapp`)
 
-**Status Dokumen:** Rencana Kerja (*Planning Only — Belum Ada Implementasi Kode*)  
+**Status Dokumen:** Implementasi Berjalan (*Fase 0-1 sebagian besar selesai di Staging; diperbarui 30 November 2026 — lihat `PROJECT_SUMMARY_MEMBER_APP.md`*)  
 **Tanggal Disusun:** 29 November 2026  
 **Target Aplikasi:** Zen Members App (PWA + Capacitor Android/Play Store & iOS)  
 **Lingkungan Pengembangan Awal:** Supabase **Staging** (`okchlapizmhoueeeldrh`) $\rightarrow$ Production (`ihdlwogvjfgawgsalgng`)
@@ -28,14 +28,14 @@
 
 **Tujuan:** Menyiapkan kerangka proyek `frontend\membersapp`, integrasi Capacitor Android, dan perluasan skema `web_members` di Supabase Staging tanpa mengganggu aplikasi lain.
 
-- [ ] **0.1. Inisialisasi Proyek Frontend (`frontend\membersapp`)**
-  - [ ] Buat proyek React 18 + Vite + TypeScript (Strict Mode) + Tailwind CSS + Shadcn UI.
-  - [ ] Konfigurasi `vite-plugin-pwa` (Workbox `NetworkOnly` untuk `*.supabase.co`, `autoUpdate`, ikon & manifest Zen).
-  - [ ] Siapkan `src/lib/supabase.ts` dengan pola `resilientAuthLock` & `fetchWithTimeout` (mengadopsi standar `warehousemanagement` & `worklogs`), serta konfigurasi `.env.staging` dan `.env.production`.
-  - [ ] Siapkan `Dockerfile` multi-stage (`node:22-alpine` $\rightarrow$ `nginx:alpine`) dan `nginx.conf` (`/healthz`, anti-stale cache `index.html`) untuk preview/PWA di Coolify Staging.
+- [x] **0.1. Inisialisasi Proyek Frontend (`frontend\membersapp`)**
+  - [x] Buat proyek React 18 + Vite + TypeScript (Strict Mode) + Tailwind CSS + Shadcn UI.
+  - [x] Konfigurasi `vite-plugin-pwa` (Workbox `NetworkOnly` untuk `*.supabase.co`, `autoUpdate`, ikon & manifest Zen).
+  - [x] Siapkan `src/lib/supabase.ts` dengan pola `resilientAuthLock` & `fetchWithTimeout` (mengadopsi standar `warehousemanagement` & `worklogs`), serta konfigurasi `.env.staging` dan `.env.production`. _(implementasi aktual: `src/lib/supabaseClient.ts` dengan FIFO auth mutex pengganti Navigator Lock steal; `.env.example` tersedia)_
+  - [x] Siapkan `Dockerfile` multi-stage (`node:22-alpine` $\rightarrow$ `nginx:alpine`) dan `nginx.conf` (`/healthz`, anti-stale cache `index.html`) untuk preview/PWA di Coolify Staging.
 - [ ] **0.2. Konfigurasi Capacitor (Target Google Play Store)**
-  - [ ] Inisialisasi Capacitor v6+ (`appId: id.zenfamilyspa.members`, `appName: Zen Members`).
-  - [ ] Buat `src/lib/nativeBridge.ts` untuk memisahkan fitur native (`Capacitor.isNativePlatform()`) vs browser PWA (`@capacitor/push-notifications`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`).
+  - [x] Inisialisasi Capacitor v6+ (`appId: id.zenfamilyspa.members`, `appName: Zen Members`).
+  - [x] Buat `src/lib/nativeBridge.ts` untuk memisahkan fitur native (`Capacitor.isNativePlatform()`) vs browser PWA (`@capacitor/push-notifications`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`).
   - [ ] Siapkan Deep Linking / Android App Links (`assetlinks.json` & skema callback OAuth) agar Google OAuth di Android kembali mulus ke dalam aplikasi Capacitor.
 - [ ] **0.3. Migrasi Database Supabase Staging (`backend\supabase`)**
   - [ ] Buat migrasi untuk memperluas `public.web_members` (atau tabel pendamping `public.web_member_profiles`) dengan kolom: `gender`, `birth_date`, `wellness_notes` JSONB (`allergies`, `medical_conditions`, `pressure_level`, `preferred_therapist_gender`), `fcm_token`, `app_installed_at`, `last_active_at`, dan `loyalty_points`.
@@ -49,24 +49,24 @@
 **Tujuan:** Member yang sebelumnya login di Web Static memiliki aplikasi khusus untuk mengelola identitas keanggotaan, preferensi pijat, dan riwayat interaksi mereka.
 
 - [ ] **1.1. Autentikasi Terpadu & Onboarding Member**
-  - [ ] Implementasikan login Google OAuth (PKCE) yang langsung tersinkron ke `public.web_members` (memastikan 1 akun Google di Web Static = 1 akun di Zen Members App).
-  - [ ] Implementasikan halaman lengkapi profil wajib saat login perdana (Nama Lengkap, Nomor WhatsApp aktif dengan validasi RPC `check_member_phone_wa_available` yang sudah ada, Tanggal Lahir, Gender).
-  - [ ] Catat stempel waktu `app_installed_at` & `fcm_token` (jika dibuka melalui aplikasi Capacitor) untuk melacak konversi pengguna Web Static $\rightarrow$ Mobile App.
-- [ ] **1.2. Beranda Member & Kartu Keanggotaan Digital**
-  - [ ] Bangun **Digital Member Card** dengan QR Code unik ID Member (`web_members.id` / kode member) agar mudah dipindai/dicatat di meja resepsionis cabang saat *walk-in*.
-  - [ ] Tampilkan ringkasan status keanggotaan, poin loyalitas (persiapan), serta carousel **Berita & Promo** aktif dari `public.web_news_promo`.
-- [ ] **1.3. Modul *Client Wellness & Preference Profile***
-  - [ ] Bangun form pengelolaan preferensi treatment:
+  - [x] Implementasikan login Google OAuth (PKCE) yang langsung tersinkron ke `public.web_members` (memastikan 1 akun Google di Web Static = 1 akun di Zen Members App).
+  - [x] Implementasikan halaman lengkapi profil wajib saat login perdana (Nama Lengkap, Nomor WhatsApp aktif dengan validasi RPC `check_member_phone_wa_available` yang sudah ada, Tanggal Lahir, Gender).
+  - [~] Catat stempel waktu `app_installed_at` & `fcm_token` (jika dibuka melalui aplikasi Capacitor) untuk melacak konversi pengguna Web Static $\rightarrow$ Mobile App.
+- [x] **1.2. Beranda Member & Kartu Keanggotaan Digital**
+  - [x] Bangun **Digital Member Card** dengan QR Code unik ID Member (`web_members.id` / kode member) agar mudah dipindai/dicatat di meja resepsionis cabang saat *walk-in*.
+  - [x] Tampilkan ringkasan status keanggotaan, poin loyalitas (persiapan), serta carousel **Berita & Promo** aktif dari `public.web_news_promo`.
+- [x] **1.3. Modul *Client Wellness & Preference Profile***
+  - [x] Bangun form pengelolaan preferensi treatment:
     - Tingkat tekanan pijatan (*Soft*, *Medium*, *Hard*).
     - Alergi (*essential oil*, bahan scrub, dll.).
     - Kondisi medis / kontraindikasi (hamil, cedera, tekanan darah tinggi, dll.).
     - Preferensi gender terapis (*Bebas*, *Pria*, *Wanita*).
-- [ ] **1.4. Direktori Cabang, Layanan & Riwayat Aktivitas Member**
-  - [ ] Tampilkan daftar cabang aktif (`master_outlet` + fasilitas `web_outlet_facilities` + tombol buka Google Maps & WhatsApp cabang).
-  - [ ] Tampilkan katalog layanan (`web_services` + ketersediaan cabang `web_outlet_services`, tetap mematuhi *Zero-Price Standard* di fase ini).
-  - [ ] Tampilkan tab **Riwayat Saya**: daftar rating yang pernah dikirim member (`web_guest_rating_submissions`) dan ulasan testimoni (`web_testimonials`).
-- [ ] **1.5. Dukungan Bilingual (`[ ID | EN ]`)**
-  - [ ] Terapkan sistem i18n ringan (`id` default, `en` opsional) selaras dengan `frontend\website` menggunakan helper `getLocalizedText()`.
+- [x] **1.4. Direktori Cabang, Layanan & Riwayat Aktivitas Member**
+  - [x] Tampilkan daftar cabang aktif (`master_outlet` + fasilitas `web_outlet_facilities` + tombol buka Google Maps & WhatsApp cabang).
+  - [x] Tampilkan katalog layanan (`web_services` + ketersediaan cabang `web_outlet_services`, tetap mematuhi *Zero-Price Standard* di fase ini).
+  - [x] Tampilkan tab **Riwayat Saya**: daftar rating yang pernah dikirim member (`web_guest_rating_submissions`) dan ulasan testimoni (`web_testimonials`).
+- [x] **1.5. Dukungan Bilingual (`[ ID | EN ]`)**
+  - [x] Terapkan sistem i18n ringan (**`en` default**, `id` opsional, toggle `[ EN | ID ]` tersimpan di `localStorage` `zen_members_language`) selaras dengan `frontend\website` menggunakan helper `getLocalizedText()`.
 
 ---
 
@@ -95,8 +95,8 @@
   - [ ] Tambahkan halaman baru di bawah grup **Web Data** (akses ketat Role `[5, 8, 13, 18]`, dibungkus `<DashboardLayout>`, dan perbarui `MENU_ACCESS_MATRIX.md`):
     - Daftar seluruh `web_members` beserta filter status instalasi aplikasi (`Sudah Install App` vs `Hanya Web`), cabang favorit, dan tanggal lahir/bulan ulang tahun.
     - Statistik adopsi aplikasi member (Total Member Web vs Total Member App).
-- [ ] **3.2. Integrasi CRM Web Chat di `membersapp`**
-  - [ ] Hubungkan fitur bantuan/chat di dalam `membersapp` ke tabel `web_chat_rooms`, `web_chat_messages`, dan `web_chat_knowledge` yang sudah ada (sehingga percakapan member langsung masuk ke **WHM Inbox Outlet / Inbox Holding** serta memicu notifikasi `tmrWebChat` di kasir).
+- [x] **3.2. Integrasi CRM Web Chat di `membersapp`**
+  - [x] Hubungkan fitur bantuan/chat di dalam `membersapp` ke tabel `web_chat_rooms`, `web_chat_messages`, dan `web_chat_knowledge` yang sudah ada (sehingga percakapan member langsung masuk ke **WHM Inbox Outlet / Inbox Holding** serta memicu notifikasi `tmrWebChat` di kasir).
 
 ---
 
@@ -152,3 +152,5 @@
 | **4** | **Fase 3** | Panel Manajemen Member di WHMS & integrasi CRM Chat | `frontend\warehousemanagement`, `web_chat_*` |
 | **5** | **Fase 4** | **Booking** (dengan persetujuan resepsionis, tanpa auto-assign terapis/ruang) | WHMS (`Role 6, 19`), `ZenSystem Desktop`, `n8n` |
 | **6** | **Fase 5** | **Pembelian Digital GC** & Dompet GC (terintegrasi kasir `ZenSystem`) | Payment Gateway, Edge Functions, `ot_pos_gc_transaction` |
+
+> Legenda: `[x]` selesai, `[~]` sebagian, `[ ]` belum. Belum terverifikasi/dikerjakan: folder `android/` belum dibuat (`npx cap add android`), App Links/`assetlinks.json`, migrasi kolom `web_members` di `backend\supabase` perlu dicek ulang, FCM (`@capacitor/push-notifications` belum terpasang), `fcm_token` belum dicatat.

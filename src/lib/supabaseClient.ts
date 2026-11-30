@@ -1280,6 +1280,26 @@ export async function getMyMemberTestimonials(authUserId: string): Promise<WebTe
 }
 
 /**
+ * Extract the real error payload from a supabase-js FunctionsHttpError.
+ * supabase-js only exposes a generic "Edge Function returned a non-2xx status code"
+ * message; the actual server JSON ({ error }) lives in `error.context` (Response).
+ */
+async function extractFunctionError(error: unknown, fallback: string): Promise<string> {
+  const ctx = (error as { context?: unknown })?.context;
+  if (ctx instanceof Response) {
+    try {
+      const raw = await ctx.clone().text();
+      let msg = raw;
+      try {
+        const parsed = JSON.parse(raw);
+        msg = parsed?.error || parsed?.message || raw;
+      } catch { /* body bukan JSON */ }
+      return `${msg || fallback} (HTTP ${ctx.status})`;
+    } catch { /* abaikan, pakai fallback */ }
+  }
+  return (error as { message?: string })?.message || fallback;
+}
+/**
  * Send 6-digit WhatsApp OTP via Fonnte Edge Function (`send-wa-otp`)
  */
 export async function sendWaOtp(phoneWa: string): Promise<{ phone_wa: string; expires_in_seconds: number }> {
@@ -1287,7 +1307,7 @@ export async function sendWaOtp(phoneWa: string): Promise<{ phone_wa: string; ex
     body: { phone_wa: phoneWa },
   });
   if (error) {
-    throw new Error(error.message || 'Failed to send OTP');
+    throw new Error(await extractFunctionError(error, 'Failed to send OTP'));
   }
   if (data?.error) {
     throw new Error(data.error);
@@ -1303,7 +1323,7 @@ export async function verifyWaOtp(phoneWa: string, otp: string): Promise<WebMemb
     body: { phone_wa: phoneWa, otp },
   });
   if (error) {
-    throw new Error(error.message || 'Failed to verify OTP');
+    throw new Error(await extractFunctionError(error, 'Failed to verify OTP'));
   }
   if (data?.error) {
     throw new Error(data.error);

@@ -60,6 +60,8 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
   // WhatsApp OTP verification state
   const [otpStepOpen, setOtpStepOpen] = useState(false);
   const [otpCode, setOtpCode] = useState('');
+  // Nomor yang dipakai saat OTP dikirim; dipertahankan agar tidak ter-reset oleh refresh memberProfile.
+  const [otpPhone, setOtpPhone] = useState('');
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
@@ -76,7 +78,7 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
   useEffect(() => {
     if (!memberProfile) return;
     setFullName(memberProfile.full_name || '');
-    setPhoneWa(memberProfile.phone_wa || '');
+    setPhoneWa((prev) => memberProfile.phone_wa || prev);
     setBirthDate(memberProfile.birth_date || '');
     setGender(memberProfile.gender || '');
     setCity(memberProfile.city || '');
@@ -131,6 +133,7 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
     try {
       const res = await sendWaOtp(cleanPhone);
       setPhoneWa(res.phone_wa);
+      setOtpPhone(res.phone_wa);
       setOtpStepOpen(true);
       setResendCooldown(60);
       toast.success(copy.waOtpSent);
@@ -146,9 +149,14 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
       toast.error(copy.waOtpPlaceholder);
       return;
     }
+    const phoneForVerify = (otpPhone || phoneWa).trim();
+    if (!phoneForVerify) {
+      toast.error(copy.phonePlaceholder);
+      return;
+    }
     setIsVerifyingOtp(true);
     try {
-      const updated = await verifyWaOtp(phoneWa.trim(), otpCode.trim());
+      const updated = await verifyWaOtp(phoneForVerify, otpCode.trim());
       onProfileUpdated(updated);
       setOtpStepOpen(false);
       setOtpCode('');
@@ -294,7 +302,15 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                   type="tel"
                   disabled={isWaVerified}
                   value={phoneWa}
-                  onChange={(e) => setPhoneWa(e.target.value)}
+                  onChange={(e) => {
+                    setPhoneWa(e.target.value);
+                    // Nomor berubah di tengah alur OTP -> batalkan langkah OTP agar wajib kirim ulang
+                    if (otpStepOpen) {
+                      setOtpStepOpen(false);
+                      setOtpCode('');
+                      setOtpPhone('');
+                    }
+                  }}
                   placeholder={copy.phonePlaceholder}
                   className={`w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none ${
                     isWaVerified
@@ -347,7 +363,7 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
-                  disabled={isVerifyingOtp || otpCode.length !== 6}
+                  disabled={isVerifyingOtp || otpCode.length !== 6 || !(otpPhone || phoneWa).trim()}
                   className="px-4 py-2.5 rounded-xl bg-zen-charcoal hover:bg-zen-moss text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 shrink-0"
                 >
                   {isVerifyingOtp ? (
@@ -358,6 +374,9 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
                   <span>{isVerifyingOtp ? copy.waVerifying : copy.waVerifyOtpBtn}</span>
                 </button>
               </div>
+            )}
+            {!isWaVerified && otpStepOpen && (
+              <p className="text-[11px] text-zen-charcoal/65">{copy.waVerifyNoSaveHint}</p>
             )}
 
             {/* Verified Lock Hint & Request Change WA Number */}
