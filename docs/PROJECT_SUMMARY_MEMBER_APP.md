@@ -1,23 +1,21 @@
-# Zen Members App Summary (Diperbarui 30 Nov 2026)
+# Zen Members App Summary (Diperbarui 1 Des 2026)
 
-**Lingkup:** `frontend\membersapp` — PWA + Capacitor (`id.zenfamilyspa.members`), Supabase **Staging** (`okchlapizmhoueeeldrh`). Deploy Coolify: Staging `https://trial-members.zenfamilyspa.id`, Production `https://members.zenfamilyspa.id` (lihat `DEPLOY_COOLIFY.md`).
+**Lingkup:** `frontend\membersapp` — PWA + Capacitor Android (`id.zenfamilyspa.members`), Supabase **Staging** (`okchlapizmhoueeeldrh`) & **Production** (`ihdlwogvjfgawgsalgng`). Deploy Coolify: Staging `https://trial-members.zenfamilyspa.id`, Production `https://members.zenfamilyspa.id` (lihat `DEPLOY_COOLIFY.md` & `PLAY_STORE_RELEASE.md`).
 
-## Kondisi Saat Ini (berdasarkan kode & riwayat git, 29 Nov 2026)
-- **Stack:** React 18, Vite, TypeScript, Tailwind, TanStack Query, Zustand, `qrcode`, Capacitor (`app`, `browser`, `haptics`, `status-bar`, `android`). PWA via `vite-plugin-pwa` (Workbox `NetworkOnly` untuk `*.supabase.co`); `console`/`debugger` di-drop pada build production. `Dockerfile` + `nginx.conf` tersedia.
-- **Auth & ketahanan klien:** Google OAuth (PKCE) ke `web_members`; `src/lib/supabaseClient.ts` memakai FIFO auth mutex di memori (menggantikan Navigator Lock steal, commit `4da3fa4`/`7efbedf`). Tombol Apple masih placeholder.
-- **Halaman:** Beranda (parity Web Static: Hero, News & Promo, Philosophy, Services, Outlets, Gallery, Testimonials, Footer, Floating CRM Chat), Kartu Member (QR + poin), Wellness Profile, Activity (riwayat rating via RPC `get_my_member_ratings` dan testimoni), Account.
-- **Verifikasi WhatsApp (`fef28f7`):** OTP Fonnte (`sendWaOtp`/`verifyWaOtp`), kunci nomor terverifikasi, `web_wa_change_requests` untuk permintaan ganti nomor, pengumuman, RPC `check_member_phone_wa_available`.
-- **Telemetri:** `recordMemberAppTelemetry` mencatat `app_installed_at`/`last_active_at`; `fcm_token` baru ada di tipe, belum diisi.
-- **CRM Chat:** terhubung ke `web_chat_rooms`, `web_chat_messages`, `web_chat_knowledge`.
-- **i18n:** default **EN**, toggle `[ EN | ID ]`, `localStorage` `zen_members_language`.
-- **Brand:** kata "Sanctuary" dihapus total (diganti "Serenity"), aturan eksklusi tercatat di rules.
+## Kondisi Saat Ini (berdasarkan kode, build & riwayat hingga 1 Des 2026)
+- **Stack:** React 18, Vite 6, TypeScript Strict, Tailwind, TanStack Query, Zustand, `qrcode`, Capacitor v6 (`app`, `browser`, `haptics`, `push-notifications`, `status-bar`, `android`). PWA via `vite-plugin-pwa` (Workbox `NetworkOnly` untuk `*.supabase.co`); `console`/`debugger` di-drop pada build production. `Dockerfile` + `nginx.conf` tersedia.
+- **Native Android & Play Store Build (1 Des 2026 — Fase 0.2, 2.2, 2.3):**
+  - Proyek `android/` diinisialisasi via `npx cap add android`, dikonfigurasi **SDK 35 (`compileSdkVersion = 35`, `targetSdkVersion = 35`, `minSdkVersion = 23`)**, Gradle `8.11.1`, AGP `8.7.2`, Java 17 (`Android Studio JBR`), dan upload keystore lokal `android/keystore/zen-members-upload.jks` + `android/keystore.properties` (keduanya diabaikan `.gitignore`).
+  - **Deep Link & Android App Links:** `AndroidManifest.xml` dilengkapi intent-filter custom scheme `id.zenfamilyspa.members://auth/callback` dan HTTPS App Links (`android:autoVerify="true"` untuk `members.zenfamilyspa.id` & `trial-members.zenfamilyspa.id`). `public/.well-known/assetlinks.json` terpasang dengan SHA-256 upload key (`nginx.conf` melayani `application/json` + `no-cache`). `nativeBridge.ts` mendukung callback custom scheme maupun HTTPS App Link via `appUrlOpen` & `getLaunchUrl()`.
+  - **FCM (`@capacitor/push-notifications` + `fcm_token`):** `registerNativePushNotifications()` di `nativeBridge.ts` & `saveMemberFcmToken()` di `supabaseClient.ts` terpasang di `App.tsx`, mencakup izin `POST_NOTIFICATIONS` (Android 13+), channel `zen_members_updates`, notifikasi foreground Sonner, navigasi tap tab, penyimpanan token ke `public.web_members.fcm_token`, serta `android/app/google-services.json` (proyek Firebase `zenfamilyauthentic`) terverifikasi diproses oleh `:app:processReleaseGoogleServices`.
+  - **Kepatuhan & Aset Play Store:** Halaman bilingual `/privacy-policy` & `/account-deletion` (`src/pages/LegalPages.tsx`) terhubung di `LoginView.tsx` & `AccountPage.tsx`. Aset ikon launcher Android (`mipmap-*`), ikon notifikasi putih (`ic_stat_zen.png`), splash screen Linen (`#F8F5F1`), ikon PWA bersih logo **ZEN**, serta aset grafis Play Store (`store-assets/play-store-icon-512x512.png` & `store-assets/feature-graphic-1024x500.png`) dibuat via `scripts/generate-android-assets.ps1`.
+  - **Artefak Rilis:** `bundleRelease` (`android/app/build/outputs/bundle/release/app-release.aab`) & `assembleRelease` (`app-release.apk`) lulus kompilasi penuh dengan plugin Google Services aktif (`BUILD SUCCESSFUL`).
+- **Auth & ketahanan klien:** Google OAuth (PKCE) ke `web_members`; `src/lib/supabaseClient.ts` memakai FIFO auth mutex di memori + `extractFunctionError`. Tombol Apple masih placeholder.
+- **Halaman & UI:** Beranda (parity Web Static), `FloatingChatWidget` bulat di atas `BottomNav`, Kartu Member (`ZM-*`, QR Code, `loyalty_points`, `tier_level`), Wellness Profile (OTP WhatsApp Fonnte + kunci nomor + `web_wa_change_requests`), Activity (`get_my_member_ratings` + testimoni), Account (termasuk status Push Notification & tautan Kebijakan Privasi / Penghapusan Akun), serta `LegalPages`.
+- **i18n & Brand:** Default **EN**, toggle `[ EN | ID ]`, `localStorage` `zen_members_language`. Kata kompetitor tetap dikecualikan dari seluruh UI & kode.
 
-## Belum Dikerjakan / Perlu Diverifikasi
-- Folder `android/` belum dibuat (`npx cap add android`); App Links/`assetlinks.json` & callback OAuth native belum terverifikasi.
-- Migrasi kolom `web_members` (gender, birth_date, wellness_notes, fcm_token, dll.) di `backend\supabase` perlu dicek ulang terhadap kode.
-- FCM (`@capacitor/push-notifications`) belum terpasang.
-- Fase 2 (banner install Play Store di `frontend\website`, rilis Play Store), Fase 3.1 (manajemen member di WHMS), Fase 4 (Booking, approval resepsionis), Fase 5 (Digital GC) belum dimulai.
-- `.env.staging`/`.env.production` belum ada (hanya `.env.example`).
-
-## Catatan Dokumen
-- `TASKS_IMPLEMENTATION_MEMBERSAPP.md` sudah disinkronkan dengan kondisi kode (backup: `.bak`).
+## Belum Dikerjakan / Langkah Eksternal Lanjutan
+- Tambahkan SHA-1 & SHA-256 *Upload Keystore* ke Firebase Console (`zenfamilyauthentic` $\rightarrow$ `id.zenfamilyspa.members`).
+- Setelah upload pertama ke Google Play Console (*Internal Testing*), tambahkan SHA-256 *App Signing Key Certificate* dari Play Console ke `public/.well-known/assetlinks.json` dan Firebase Console.
+- Evaluasi ukuran `public/assets/gallery/` (~152 MB aset statis bawaan Web Static) bila ingin memangkas ukuran `.aab` di bawah 50 MB sebelum upload Play Store.
+- Fase 2.1 (banner install Play Store di `frontend\website`), Fase 3.1 (manajemen member & approval `web_wa_change_requests` di WHMS), Fase 4 (Booking, approval resepsionis), dan Fase 5 (Digital GC) belum dimulai.

@@ -1,6 +1,6 @@
 # Rencana Tugas & Implementasi: Zen Members App (`frontend\membersapp`)
 
-**Status Dokumen:** Implementasi Berjalan (*Fase 0-1 sebagian besar selesai di Staging; diperbarui 30 November 2026 — lihat `PROJECT_SUMMARY_MEMBER_APP.md`*)  
+**Status Dokumen:** Implementasi Berjalan (*Fase 0, Fase 1, & fondasi rilis Play Store/FCM/App Links selesai; diperbarui 1 Desember 2026 — lihat `PROJECT_SUMMARY_MEMBER_APP.md`*)  
 **Tanggal Disusun:** 29 November 2026  
 **Target Aplikasi:** Zen Members App (PWA + Capacitor Android/Play Store & iOS)  
 **Lingkungan Pengembangan Awal:** Supabase **Staging** (`okchlapizmhoueeeldrh`) $\rightarrow$ Production (`ihdlwogvjfgawgsalgng`)
@@ -33,14 +33,14 @@
   - [x] Konfigurasi `vite-plugin-pwa` (Workbox `NetworkOnly` untuk `*.supabase.co`, `autoUpdate`, ikon & manifest Zen).
   - [x] Siapkan `src/lib/supabase.ts` dengan pola `resilientAuthLock` & `fetchWithTimeout` (mengadopsi standar `warehousemanagement` & `worklogs`), serta konfigurasi `.env.staging` dan `.env.production`. _(implementasi aktual: `src/lib/supabaseClient.ts` dengan FIFO auth mutex pengganti Navigator Lock steal; `.env.example` tersedia)_
   - [x] Siapkan `Dockerfile` multi-stage (`node:22-alpine` $\rightarrow$ `nginx:alpine`) dan `nginx.conf` (`/healthz`, anti-stale cache `index.html`) untuk preview/PWA di Coolify Staging.
-- [ ] **0.2. Konfigurasi Capacitor (Target Google Play Store)**
-  - [x] Inisialisasi Capacitor v6+ (`appId: id.zenfamilyspa.members`, `appName: Zen Members`).
+- [x] **0.2. Konfigurasi Capacitor (Target Google Play Store)**
+  - [x] Inisialisasi Capacitor v6+ (`appId: id.zenfamilyspa.members`, `appName: Zen Members`) dan generate folder `android/` (`npx cap add android`, SDK 35, Java 17).
   - [x] Buat `src/lib/nativeBridge.ts` untuk memisahkan fitur native (`Capacitor.isNativePlatform()`) vs browser PWA (`@capacitor/push-notifications`, `@capacitor/app`, `@capacitor/haptics`, `@capacitor/status-bar`).
-  - [ ] Siapkan Deep Linking / Android App Links (`assetlinks.json` & skema callback OAuth) agar Google OAuth di Android kembali mulus ke dalam aplikasi Capacitor.
-- [ ] **0.3. Migrasi Database Supabase Staging (`backend\supabase`)**
-  - [ ] Buat migrasi untuk memperluas `public.web_members` (atau tabel pendamping `public.web_member_profiles`) dengan kolom: `gender`, `birth_date`, `wellness_notes` JSONB (`allergies`, `medical_conditions`, `pressure_level`, `preferred_therapist_gender`), `fcm_token`, `app_installed_at`, `last_active_at`, dan `loyalty_points`.
-  - [ ] Pastikan kebijakan RLS ketat: member hanya dapat membaca & mengubah baris miliknya sendiri (`auth_user_id = auth.uid()`), serta admin WHMS berwenang (`Role 5, 8, 13, 18`) dapat membaca untuk manajemen member.
-  - [ ] Daftarkan URL callback `membersapp` (Staging, Production, dan Custom URL Scheme Capacitor) ke **Redirect URLs** di Supabase Authentication Studio.
+  - [x] Siapkan Deep Linking (`id.zenfamilyspa.members://auth/callback`) & Android App Links (`android:autoVerify="true"` + `public/.well-known/assetlinks.json` + rute Nginx) agar Google OAuth di Android kembali mulus ke dalam aplikasi Capacitor.
+- [x] **0.3. Migrasi Database Supabase Staging & Production (`backend\supabase`)**
+  - [x] Buat dan jalankan migrasi `20261129220000_extend_web_members_for_membersapp.sql` & `20261129230000_create_web_wa_otp_and_change_requests.sql` untuk memperluas `public.web_members` (`gender`, `preferred_outlet`, `wellness_notes` JSONB, `fcm_token`, `app_platform`, `app_installed_at`, `last_active_at`, `loyalty_points`, `tier_level`, `member_code`), RPC `get_my_member_ratings()`, serta tabel `web_wa_otp_requests` & `web_wa_change_requests` di Staging & Production (`zensupabase` `f593a20`).
+  - [x] Pastikan kebijakan RLS ketat: member hanya membaca/mengubah baris miliknya (`auth_user_id = auth.uid()`), kunci `phone_wa`/`phone_otentication` via trigger `trg_web_members_lock_verified_phone`, serta Edge Functions `send-wa-otp` & `verify-wa-otp` (`FONNTE_TOKEN` + `--no-verify-jwt`) aktif di Staging & Production. _(kebijakan baca manajemen member WHMS Role 5, 8, 13, 18 menyusul pada Fase 3.1)_
+  - [x] Daftarkan URL callback `membersapp` ke **Redirect URLs** di Supabase Authentication Studio. _(Staging `https://trial-members.zenfamilyspa.id/**`, Production `https://members.zenfamilyspa.id/**`, & Custom URL Scheme `id.zenfamilyspa.members://auth/callback` selesai)_
 
 ---
 
@@ -48,10 +48,10 @@
 
 **Tujuan:** Member yang sebelumnya login di Web Static memiliki aplikasi khusus untuk mengelola identitas keanggotaan, preferensi pijat, dan riwayat interaksi mereka.
 
-- [ ] **1.1. Autentikasi Terpadu & Onboarding Member**
+- [~] **1.1. Autentikasi Terpadu & Onboarding Member**
   - [x] Implementasikan login Google OAuth (PKCE) yang langsung tersinkron ke `public.web_members` (memastikan 1 akun Google di Web Static = 1 akun di Zen Members App).
-  - [x] Implementasikan halaman lengkapi profil wajib saat login perdana (Nama Lengkap, Nomor WhatsApp aktif dengan validasi RPC `check_member_phone_wa_available` yang sudah ada, Tanggal Lahir, Gender).
-  - [~] Catat stempel waktu `app_installed_at` & `fcm_token` (jika dibuka melalui aplikasi Capacitor) untuk melacak konversi pengguna Web Static $\rightarrow$ Mobile App.
+  - [x] Implementasikan halaman lengkapi profil wajib saat login perdana (Nama Lengkap, Nomor WhatsApp aktif dengan validasi RPC `check_member_phone_wa_available`, verifikasi OTP WhatsApp via Fonnte `send-wa-otp` & `verify-wa-otp`, kunci nomor terverifikasi, serta pengajuan ubah nomor `web_wa_change_requests`, Tanggal Lahir, Gender).
+  - [x] Catat stempel waktu `app_installed_at` & `fcm_token` (jika dibuka melalui aplikasi Capacitor) untuk melacak konversi pengguna Web Static $\rightarrow$ Mobile App. _(`app_installed_at`, `last_active_at`, `app_platform` via `recordMemberAppTelemetry`; `fcm_token` via `registerNativePushNotifications` + `saveMemberFcmToken`)_
 - [x] **1.2. Beranda Member & Kartu Keanggotaan Digital**
   - [x] Bangun **Digital Member Card** dengan QR Code unik ID Member (`web_members.id` / kode member) agar mudah dipindai/dicatat di meja resepsionis cabang saat *walk-in*.
   - [x] Tampilkan ringkasan status keanggotaan, poin loyalitas (persiapan), serta carousel **Berita & Promo** aktif dari `public.web_news_promo`.
@@ -78,12 +78,12 @@
   - [ ] Buat backup `.bak` file target sebelum modifikasi sesuai aturan wajib.
   - [ ] Tambahkan **Banner / Kartu Ajakan Instalasi Zen Members App** khusus bagi pengguna yang sudah login di `frontend\website` (dan tombol unduh di bagian Footer / Menu Member) dengan tautan langsung ke halaman **Google Play Store** resmi.
   - [ ] Tambahkan deteksi perangkat cerdas: tampilkan badge *"Unduh di Google Play"* untuk Android, serta opsi *"Buka versi Web App (PWA)"* untuk iOS/Desktop selama aplikasi iOS belum rilis.
-- [ ] **2.2. Persiapan & Publikasi Google Play Store**
-  - [ ] Siapkan aset grafis Play Store (App Icon 512×512, Feature Graphic 1024×500, screenshot antarmuka Zen Luxury, deskripsi Bahasa Indonesia & Inggris).
-  - [ ] Siapkan halaman Kebijakan Privasi (*Privacy Policy*) & Penghapusan Akun (*Account Deletion URL*) sesuai syarat wajib Google Play Console.
-  - [ ] Build Android App Bundle (`.aab` *release signed*), lakukan uji coba *Internal Testing* / *Closed Testing* menggunakan lingkungan Staging, lalu publikasikan ke Production Play Store setelah verifikasi selesai.
-- [ ] **2.3. Push Notification Dasar (FCM)**
-  - [ ] Integrasikan Firebase Cloud Messaging (FCM) pada Capacitor Android untuk menerima notifikasi pengumuman promo (`web_news_promo`) dan ucapan/promo ulang tahun member.
+- [~] **2.2. Persiapan & Publikasi Google Play Store**
+  - [x] Siapkan aset grafis Play Store (`store-assets/play-store-icon-512x512.png`, `store-assets/feature-graphic-1024x500.png`, ikon Android `mipmap-*`, splash screen Zen Linen, serta salinan listing EN & ID di `docs/PLAY_STORE_RELEASE.md`). _(tinggal screenshot perangkat nyata saat internal test)_
+  - [x] Siapkan halaman Kebijakan Privasi (*Privacy Policy* `/privacy-policy`) & Penghapusan Akun (*Account Deletion URL* `/account-deletion`) di `src/pages/LegalPages.tsx` + tautan di `AccountPage` & `LoginView`.
+  - [~] Build Android App Bundle (`.aab` *release signed*), lakukan uji coba *Internal Testing* / *Closed Testing* menggunakan lingkungan Staging, lalu publikasikan ke Production Play Store setelah verifikasi selesai. _(signed `app-release.aab` & `app-release.apk` sudah berhasil di-build; upload ke Play Console menunggu langkah manual pengguna)_
+- [x] **2.3. Push Notification Dasar (FCM)**
+  - [x] Integrasikan `@capacitor/push-notifications` (`registerNativePushNotifications` di `nativeBridge.ts`, `saveMemberFcmToken` ke `web_members.fcm_token`, izin `POST_NOTIFICATIONS`, channel `zen_members_updates`, toast foreground & navigasi tap, serta `android/app/google-services.json` aktif pada build rilis `.aab`/`.apk`).
 
 ---
 
@@ -96,7 +96,7 @@
     - Daftar seluruh `web_members` beserta filter status instalasi aplikasi (`Sudah Install App` vs `Hanya Web`), cabang favorit, dan tanggal lahir/bulan ulang tahun.
     - Statistik adopsi aplikasi member (Total Member Web vs Total Member App).
 - [x] **3.2. Integrasi CRM Web Chat di `membersapp`**
-  - [x] Hubungkan fitur bantuan/chat di dalam `membersapp` ke tabel `web_chat_rooms`, `web_chat_messages`, dan `web_chat_knowledge` yang sudah ada (sehingga percakapan member langsung masuk ke **WHM Inbox Outlet / Inbox Holding** serta memicu notifikasi `tmrWebChat` di kasir).
+  - [x] Hubungkan fitur bantuan/chat di dalam `membersapp` ke tabel `web_chat_rooms`, `web_chat_messages`, dan `web_chat_knowledge` yang sudah ada (sehingga percakapan member langsung masuk ke **WHM Inbox Outlet / Inbox Holding** serta memicu notifikasi `tmrWebChat` di kasir). _(Tombol peluncur `FloatingChatWidget` berupa ikon bulat ringkas di atas `BottomNav`, commit `f476d24`)_
 
 ---
 
@@ -153,4 +153,4 @@
 | **5** | **Fase 4** | **Booking** (dengan persetujuan resepsionis, tanpa auto-assign terapis/ruang) | WHMS (`Role 6, 19`), `ZenSystem Desktop`, `n8n` |
 | **6** | **Fase 5** | **Pembelian Digital GC** & Dompet GC (terintegrasi kasir `ZenSystem`) | Payment Gateway, Edge Functions, `ot_pos_gc_transaction` |
 
-> Legenda: `[x]` selesai, `[~]` sebagian, `[ ]` belum. Belum terverifikasi/dikerjakan: folder `android/` belum dibuat (`npx cap add android`), App Links/`assetlinks.json`, migrasi kolom `web_members` di `backend\supabase` perlu dicek ulang, FCM (`@capacitor/push-notifications` belum terpasang), `fcm_token` belum dicatat.
+> Legenda: `[x]` selesai, `[~]` sebagian, `[ ]` belum. Sisa langkah eksternal / fase berikutnya: menambahkan SHA-1 & SHA-256 Upload Keystore ke Firebase Console, menambahkan SHA-256 Play App Signing ke `public/.well-known/assetlinks.json` & Firebase, mengunggah `.aab` ke Google Play Console, banner install Play Store di `frontend\website` (Fase 2.1), serta modul manajemen member & approval `web_wa_change_requests` di WHMS (Fase 3.1).

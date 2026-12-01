@@ -21,6 +21,8 @@ export const appCopy: Record<
       appleSoonDesc: string;
       guestBtn: string;
       termsNote: string;
+      privacyLink: string;
+      deletionLink: string;
       signingIn: string;
     };
     authGate: {
@@ -115,7 +117,14 @@ export const appCopy: Record<
       subtitle: string;
       languageLabel: string;
       languageDesc: string;
-      appInfo: string;
+      pushLabel: string;
+      pushActiveDesc: string;
+      pushWebDesc: string;
+      pushPendingDesc: string;
+      privacyLabel: string;
+      deletionLabel: string;
+      appInfoProd: string;
+      appInfoStaging: string;
       logoutBtn: string;
       loginBtn: string;
       guestStatus: string;
@@ -141,6 +150,8 @@ export const appCopy: Record<
       appleSoonDesc: 'This feature will be updated soon. Please use Google Sign-In for now.',
       guestBtn: 'Explore as Guest',
       termsNote: 'By signing in, you agree to Zen Family Spa membership terms & privacy policy.',
+      privacyLink: 'Privacy Policy',
+      deletionLink: 'Account Deletion',
       signingIn: 'Connecting to Google...',
     },
     authGate: {
@@ -235,7 +246,14 @@ export const appCopy: Record<
       subtitle: 'Manage your session and language preference',
       languageLabel: 'App Language',
       languageDesc: 'Switch between English (Default) and Bahasa Indonesia',
-      appInfo: 'Zen Members App • Staging Preview',
+      pushLabel: 'Push Notifications',
+      pushActiveDesc: 'Active on this device for promo & member alerts',
+      pushWebDesc: 'Available on the Zen Members Android app',
+      pushPendingDesc: 'Enable notification permission on your device settings',
+      privacyLabel: 'Privacy Policy',
+      deletionLabel: 'Account & Data Deletion',
+      appInfoProd: 'Zen Members App • v1.0.0',
+      appInfoStaging: 'Zen Members App • Staging Preview',
       logoutBtn: 'Sign Out',
       loginBtn: 'Sign In as Member',
       guestStatus: 'Browsing as Guest',
@@ -260,6 +278,8 @@ export const appCopy: Record<
       appleSoonDesc: 'Fitur ini akan segera diperbarui. Silakan gunakan masuk dengan Google untuk saat ini.',
       guestBtn: 'Jelajahi sebagai Tamu',
       termsNote: 'Dengan masuk, Anda menyetujui ketentuan keanggotaan & kebijakan privasi Zen Family Spa.',
+      privacyLink: 'Kebijakan Privasi',
+      deletionLink: 'Penghapusan Akun',
       signingIn: 'Menghubungkan ke Google...',
     },
     authGate: {
@@ -354,7 +374,14 @@ export const appCopy: Record<
       subtitle: 'Kelola sesi akun dan pilihan bahasa aplikasi',
       languageLabel: 'Bahasa Aplikasi',
       languageDesc: 'Ubah antara English (Bawaan) dan Bahasa Indonesia',
-      appInfo: 'Zen Members App • Pratinjau Staging',
+      pushLabel: 'Notifikasi Push',
+      pushActiveDesc: 'Aktif di perangkat ini untuk info promo & keanggotaan',
+      pushWebDesc: 'Tersedia pada aplikasi Android Zen Members',
+      pushPendingDesc: 'Aktifkan izin notifikasi di pengaturan perangkat Anda',
+      privacyLabel: 'Kebijakan Privasi',
+      deletionLabel: 'Penghapusan Akun & Data',
+      appInfoProd: 'Zen Members App • v1.0.0',
+      appInfoStaging: 'Zen Members App • Pratinjau Staging',
       logoutBtn: 'Keluar',
       loginBtn: 'Masuk sebagai Member',
       guestStatus: 'Menjelajah sebagai Tamu',

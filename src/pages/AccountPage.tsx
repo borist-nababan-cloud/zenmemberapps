@@ -1,15 +1,18 @@
 import React from 'react';
-import { Globe, LogIn, LogOut, ShieldCheck } from 'lucide-react';
+import { Bell, ChevronRight, FileText, Globe, LogIn, LogOut, ShieldCheck, Trash2 } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
+import { isNativePlatform } from '../lib/nativeBridge';
 import { MemberAvatar } from '../components/MemberAvatar';
 import type { WebMember } from '../types';
+import type { LegalPageType } from './LegalPages';
 
 interface AccountPageProps {
   memberProfile: WebMember | null;
   isAuthenticated: boolean;
   onOpenLogin: () => void;
   onLogout: () => void;
+  onOpenLegal: (page: LegalPageType) => void;
 }
 
 export const AccountPage: React.FC<AccountPageProps> = ({
@@ -17,9 +20,13 @@ export const AccountPage: React.FC<AccountPageProps> = ({
   isAuthenticated,
   onOpenLogin,
   onLogout,
+  onOpenLegal,
 }) => {
   const { language, setLanguage } = useLanguage();
   const copy = appCopy[language].account;
+  const isStaging = import.meta.env.VITE_APP_MODE !== 'PROD';
+  const native = isNativePlatform();
+  const hasFcmToken = Boolean(memberProfile?.fcm_token);
 
   return (
     <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
@@ -79,10 +86,50 @@ export const AccountPage: React.FC<AccountPageProps> = ({
         </div>
       </div>
 
+      {/* Push Notification Status */}
+      <div className="bg-white rounded-3xl p-5 border border-zen-sand/50 shadow-sm flex items-start gap-3">
+        <div className="w-9 h-9 rounded-xl bg-zen-matcha/10 text-zen-moss flex items-center justify-center shrink-0">
+          <Bell className="w-5 h-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-zen-charcoal">{copy.pushLabel}</p>
+          <p className="text-xs text-zen-charcoal/65">
+            {!native ? copy.pushWebDesc : hasFcmToken ? copy.pushActiveDesc : copy.pushPendingDesc}
+          </p>
+        </div>
+      </div>
+
+      {/* Legal & Account Deletion Links (Play Store Compliance) */}
+      <div className="bg-white rounded-3xl border border-zen-sand/50 shadow-sm divide-y divide-zen-sand/40 overflow-hidden">
+        <button
+          type="button"
+          onClick={() => onOpenLegal('privacy')}
+          className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-zen-linen/50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <FileText className="w-4 h-4 text-zen-moss shrink-0" />
+            <span className="text-sm font-medium text-zen-charcoal">{copy.privacyLabel}</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-zen-charcoal/40" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLegal('deletion')}
+          className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-zen-linen/50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <Trash2 className="w-4 h-4 text-red-500 shrink-0" />
+            <span className="text-sm font-medium text-zen-charcoal">{copy.deletionLabel}</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-zen-charcoal/40" />
+        </button>
+      </div>
+
       {/* App Info */}
       <div className="bg-white rounded-2xl p-4 border border-zen-sand/50 flex items-center gap-3 text-xs text-zen-charcoal/70">
         <ShieldCheck className="w-4 h-4 text-zen-matcha shrink-0" />
-        <span>{copy.appInfo}</span>
+        <span>{isStaging ? copy.appInfoStaging : copy.appInfoProd}</span>
       </div>
 
       {/* Auth Action */}

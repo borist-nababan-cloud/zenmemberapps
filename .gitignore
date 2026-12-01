@@ -20,8 +20,13 @@ dist-ssr
 # Capacitor generated native builds & artifacts
 android/app/build
 android/.gradle
+android/keystore
+android/keystore.properties
+android/app/google-services.json
 ios/App/Pods
 ios/App/build
+*.jks
+*.keystore
 *.apk
 *.aab
 *.ipa

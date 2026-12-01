@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
 import {
   supabase,
   fetchPublicOutlets,
@@ -9,9 +9,15 @@ import {
   fetchOutletFacilities,
   fetchMemberProfile,
   recordMemberAppTelemetry,
+  saveMemberFcmToken,
 } from './lib/supabaseClient';
 import { LanguageProvider } from './lib/i18n';
-import { getAppPlatform, registerNativeAuthDeepLinkListener, signInWithGoogleOAuth } from './lib/nativeBridge';
+import {
+  getAppPlatform,
+  registerNativeAuthDeepLinkListener,
+  registerNativePushNotifications,
+  signInWithGoogleOAuth,
+} from './lib/nativeBridge';
 import type { Outlet, OutletFacility, Service, WebMember } from './types';
 
 import { AppHeader } from './components/AppHeader';
@@ -33,6 +39,15 @@ import { MemberCardPage } from './pages/MemberCardPage';
 import { WellnessProfilePage } from './pages/WellnessProfilePage';
 import { ActivityPage } from './pages/ActivityPage';
 import { AccountPage } from './pages/AccountPage';
+import { LegalPages, type LegalPageType } from './pages/LegalPages';
+
+function detectLegalPageFromPath(): LegalPageType | null {
+  if (typeof window === 'undefined') return null;
+  const path = window.location.pathname.toLowerCase();
+  if (path.startsWith('/privacy-policy')) return 'privacy';
+  if (path.startsWith('/account-deletion')) return 'deletion';
+  return null;
+}
 
 export function App() {
   const [outlets, setOutlets] = useState<Outlet[]>([]);
@@ -48,7 +63,28 @@ export function App() {
 
   const [showLoginScreen, setShowLoginScreen] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [legalPage, setLegalPage] = useState<LegalPageType | null>(() => detectLegalPageFromPath());
   const [isTestimonialModalOpen, setIsTestimonialModalOpen] = useState(false);
+
+  const openLegalPage = (page: LegalPageType) => {
+    setLegalPage(page);
+    if (typeof window !== 'undefined') {
+      const targetPath = page === 'privacy' ? '/privacy-policy' : '/account-deletion';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ legalPage: page }, '', targetPath);
+      }
+    }
+  };
+
+  const closeLegalPage = () => {
+    setLegalPage(null);
+    if (typeof window !== 'undefined') {
+      const path = window.location.pathname.toLowerCase();
+      if (path.startsWith('/privacy-policy') || path.startsWith('/account-deletion')) {
+        window.history.pushState({}, '', '/');
+      }
+    }
+  };
 
   const syncMember = async (user: User) => {
     try {
@@ -64,6 +100,14 @@ export function App() {
       console.warn('Failed to sync member profile:', err);
     }
   };
+
+  useEffect(() => {
+    const onPopState = () => {
+      setLegalPage(detectLegalPageFromPath());
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   useEffect(() => {
     supabase.auth
@@ -105,6 +149,46 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (!currentUser?.id) return;
+    let cleanupPush: (() => void) | undefined;
+    let active = true;
+
+    void registerNativePushNotifications({
+      onToken: async (token) => {
+        if (!active) return;
+        await saveMemberFcmToken(currentUser.id, token);
+        setMemberProfile((prev) => (prev ? { ...prev, fcm_token: token } : prev));
+      },
+      onForegroundNotification: (n) => {
+        if (n.title || n.body) {
+          toast.info(n.title || 'Zen Members', {
+            description: n.body,
+          });
+        }
+      },
+      onNotificationTap: (data) => {
+        const tab = data?.tab;
+        if (tab === 'card' || tab === 'wellness' || tab === 'activity' || tab === 'account') {
+          setActiveTab(tab);
+        } else {
+          setActiveTab('home');
+        }
+      },
+    }).then((cleanup) => {
+      if (active) {
+        cleanupPush = cleanup;
+      } else {
+        cleanup();
+      }
+    });
+
+    return () => {
+      active = false;
+      cleanupPush?.();
+    };
+  }, [currentUser?.id]);
+
+  useEffect(() => {
     async function loadPublicData() {
       fetchHoldingContact().then(setHoldingContact);
 
@@ -143,7 +227,13 @@ export function App() {
     <LanguageProvider>
       <Toaster position="top-center" richColors />
 
-      {!authChecked ? (
+      {legalPage ? (
+        <LegalPages
+          page={legalPage}
+          onBack={closeLegalPage}
+          onSwitchPage={(p) => openLegalPage(p)}
+        />
+      ) : !authChecked ? (
         <div className="min-h-screen bg-zen-linen flex items-center justify-center">
           <img
             src="/Logo150x150.png"
@@ -152,7 +242,10 @@ export function App() {
           />
         </div>
       ) : showLoginScreen && !currentUser ? (
-        <LoginView onContinueAsGuest={() => setShowLoginScreen(false)} />
+        <LoginView
+          onContinueAsGuest={() => setShowLoginScreen(false)}
+          onOpenLegal={openLegalPage}
+        />
       ) : (
         <div className="min-h-screen flex flex-col bg-zen-linen text-zen-charcoal pb-20">
           <AppHeader
@@ -224,6 +317,7 @@ export function App() {
                 isAuthenticated={!!currentUser}
                 onOpenLogin={() => setShowLoginScreen(true)}
                 onLogout={handleLogout}
+                onOpenLegal={openLegalPage}
               />
             )}
           </main>

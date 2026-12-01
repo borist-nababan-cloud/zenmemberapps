@@ -4,12 +4,14 @@ import { toast } from 'sonner';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
 import { signInWithGoogleOAuth } from '../lib/nativeBridge';
+import type { LegalPageType } from '../pages/LegalPages';
 
 interface LoginViewProps {
   onContinueAsGuest: () => void;
+  onOpenLegal?: (page: LegalPageType) => void;
 }
 
-export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest }) => {
+export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onOpenLegal }) => {
   const { language, setLanguage } = useLanguage();
   const copy = appCopy[language].login;
   const [isLoadingGoogle, setIsLoadingGoogle] = useState(false);
@@ -125,9 +127,28 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest }) => {
       </div>
 
       {/* Footer Note */}
-      <p className="text-center text-[11px] text-zen-charcoal/55 max-w-sm mx-auto">
-        {copy.termsNote}
-      </p>
+      <div className="text-center text-[11px] text-zen-charcoal/55 max-w-sm mx-auto space-y-1.5">
+        <p>{copy.termsNote}</p>
+        {onOpenLegal && (
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="underline hover:text-zen-moss transition-colors"
+            >
+              {copy.privacyLink}
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('deletion')}
+              className="underline hover:text-zen-moss transition-colors"
+            >
+              {copy.deletionLink}
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

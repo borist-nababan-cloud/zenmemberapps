@@ -1251,6 +1251,25 @@ export async function recordMemberAppTelemetry(
 }
 
 /**
+ * Persist native FCM push notification token to `public.web_members.fcm_token`
+ */
+export async function saveMemberFcmToken(authUserId: string, fcmToken: string): Promise<void> {
+  const trimmed = fcmToken.trim();
+  if (!authUserId || !trimmed) return;
+  const { error } = await supabase
+    .from('web_members')
+    .update({
+      fcm_token: trimmed,
+      update_at: new Date().toISOString(),
+    })
+    .eq('auth_user_id', authUserId);
+
+  if (error) {
+    console.warn('Failed to persist fcm_token:', error.message);
+  }
+}
+
+/**
  * Fetch authenticated member's own guest rating submissions via secure RPC
  */
 export async function getMyMemberRatings(limit = 20): Promise<MemberRatingItem[]> {
