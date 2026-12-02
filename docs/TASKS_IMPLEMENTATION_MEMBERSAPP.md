@@ -1,6 +1,6 @@
 # Rencana Tugas & Implementasi: Zen Members App (`frontend\membersapp`)
 
-**Status Dokumen:** Implementasi Berjalan (*Fase 0, Fase 1, & fondasi rilis Play Store/FCM/App Links selesai; diperbarui 1 Desember 2026 — lihat `PROJECT_SUMMARY_MEMBER_APP.md`*)  
+**Status Dokumen:** Menunggu Verifikasi Google Play Console (*Akun `borist@nababancloud.net` [Personal, Trader] sudah diunggah dokumen identitas pada 1 Des 2026; diperbarui 2 Desember 2026 — lihat `PROJECT_SUMMARY_MEMBER_APP.md`*)  
 **Tanggal Disusun:** 29 November 2026  
 **Target Aplikasi:** Zen Members App (PWA + Capacitor Android/Play Store & iOS)  
 **Lingkungan Pengembangan Awal:** Supabase **Staging** (`okchlapizmhoueeeldrh`) $\rightarrow$ Production (`ihdlwogvjfgawgsalgng`)
@@ -81,7 +81,8 @@
 - [~] **2.2. Persiapan & Publikasi Google Play Store**
   - [x] Siapkan aset grafis Play Store (`store-assets/play-store-icon-512x512.png`, `store-assets/feature-graphic-1024x500.png`, ikon Android `mipmap-*`, splash screen Zen Linen, serta salinan listing EN & ID di `docs/PLAY_STORE_RELEASE.md`). _(tinggal screenshot perangkat nyata saat internal test)_
   - [x] Siapkan halaman Kebijakan Privasi (*Privacy Policy* `/privacy-policy`) & Penghapusan Akun (*Account Deletion URL* `/account-deletion`) di `src/pages/LegalPages.tsx` + tautan di `AccountPage` & `LoginView`.
-  - [~] Build Android App Bundle (`.aab` *release signed*), lakukan uji coba *Internal Testing* / *Closed Testing* menggunakan lingkungan Staging, lalu publikasikan ke Production Play Store setelah verifikasi selesai. _(signed `app-release.aab` & `app-release.apk` sudah berhasil di-build; upload ke Play Console menunggu langkah manual pengguna)_
+  - [~] Build Android App Bundle (`.aab` *release signed*), lakukan uji coba *Internal Testing* / *Closed Testing* menggunakan lingkungan Staging, lalu publikasikan ke Production Play Store setelah verifikasi selesai.
+    - _Status (2 Des 2026): `app-release.aab` & `app-release.apk` Staging (`a5cd0c0`) sudah terbuild & terverifikasi. Pengajuan akun Google Play Console (`borist@nababancloud.net`, tipe Personal/Yourself, status Trader; akun lama `borist.nababan@gmail.com` ditutup permanen karena inactivity) dan unggahan dokumen identitas sudah dikirim dan sedang menunggu persetujuan verifikasi Google (beberapa hari kerja)._
 - [x] **2.3. Push Notification Dasar (FCM)**
   - [x] Integrasikan `@capacitor/push-notifications` (`registerNativePushNotifications` di `nativeBridge.ts`, `saveMemberFcmToken` ke `web_members.fcm_token`, izin `POST_NOTIFICATIONS`, channel `zen_members_updates`, toast foreground & navigasi tap, serta `android/app/google-services.json` aktif pada build rilis `.aab`/`.apk`).
 
@@ -153,4 +154,27 @@
 | **5** | **Fase 4** | **Booking** (dengan persetujuan resepsionis, tanpa auto-assign terapis/ruang) | WHMS (`Role 6, 19`), `ZenSystem Desktop`, `n8n` |
 | **6** | **Fase 5** | **Pembelian Digital GC** & Dompet GC (terintegrasi kasir `ZenSystem`) | Payment Gateway, Edge Functions, `ot_pos_gc_transaction` |
 
-> Legenda: `[x]` selesai, `[~]` sebagian, `[ ]` belum. Sisa langkah eksternal / fase berikutnya: menambahkan SHA-1 & SHA-256 Upload Keystore ke Firebase Console, menambahkan SHA-256 Play App Signing ke `public/.well-known/assetlinks.json` & Firebase, mengunggah `.aab` ke Google Play Console, banner install Play Store di `frontend\website` (Fase 2.1), serta modul manajemen member & approval `web_wa_change_requests` di WHMS (Fase 3.1).
+> Legenda: `[x]` selesai, `[~]` sebagian, `[ ]` belum.
+
+---
+
+## Status Saat Ini & Langkah Selanjutnya (Checkpoint 2 Des 2026)
+
+### Status Terakhir
+- **Repo `zenmemberapps:main`:** Sudah di-push pada commit `a5cd0c0` (Capacitor Android SDK 35, App Links `assetlinks.json`, FCM `@capacitor/push-notifications`, halaman `/privacy-policy` & `/account-deletion`, aset grafis Play Store, dan ikon resmi **ZEN**).
+- **Build Android Lokal (Mode STAGING):** `app-release.aab` (`158 MB`) & `app-release.apk` (`163 MB`) sudah dibangun dengan `google-services.json` (`zenfamilyauthentic`) dan upload keystore `zen-members-upload.jks`.
+- **Google Play Console (`borist@nababancloud.net`):** Pendaftaran akun (Personal / Trader) dan unggahan dokumen identitas sudah dikirim pada 1 Des 2026 dan sedang **menunggu email persetujuan verifikasi dari Google** *(beberapa hari kerja)*.
+
+### Langkah Selanjutnya (*Next Steps*)
+1. **Tambahkan SHA-1 & SHA-256 Upload Keystore ke Firebase Console (`support@zenfamilyspa.id`):**
+   - Proyek `zenfamilyauthentic` $\rightarrow$ aplikasi `id.zenfamilyspa.members`:
+   - SHA-1: `0D:2E:87:6F:96:A6:EB:23:26:B0:A1:A5:CB:F2:FE:2D:8D:2D:3B:D4`
+   - SHA-256: `9E:F8:8B:16:6B:AE:94:E6:12:AF:C4:CC:7F:F9:D3:81:00:E5:25:68:E7:7E:53:F4:38:22:4A:16:02:79:95:26`
+2. **Redeploy Coolify & Uji APK Staging di HP Android:**
+   - Redeploy `trial-members.zenfamilyspa.id` (dan `members.zenfamilyspa.id`) di Coolify agar `/privacy-policy`, `/account-deletion`, & `/.well-known/assetlinks.json` live.
+   - Uji `app-release.apk` (Staging) di perangkat Android: Google OAuth (`id.zenfamilyspa.members://auth/callback`), simpan `fcm_token` ke `web_members`, QR Member Card, dan OTP WhatsApp Fonnte.
+3. **Setelah Email Persetujuan Play Console Diterima:**
+   - Buat aplikasi `Zen Members — Family Spa`, lengkapi *App content* & *Store listing* (lihat [PLAY_STORE_RELEASE.md](file:///d:/BEN/Zen/WORK_SPACE/frontend/membersapp/docs/PLAY_STORE_RELEASE.md)).
+   - Unggah `app-release.aab` ke *Internal Testing* / *Closed Testing* (akun Personal wajib minimal 12 tester opt-in selama 14 hari berturut-turut sebelum rilis Production).
+   - Salin SHA-1 & SHA-256 *App Signing Key Certificate* dari Play Console ke `public/.well-known/assetlinks.json` (lalu redeploy Coolify) dan Firebase Console.
+4. *(Opsional / Sambil Menunggu Verifikasi)* Perampingan aset `public/assets/gallery/` sebelum build Production `.aab`, serta pengerjaan **Fase 2.1** (`frontend\website`) dan **Fase 3.1** (Manajemen Member & approval `web_wa_change_requests` di WHMS).
