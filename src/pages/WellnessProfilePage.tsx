@@ -7,7 +7,9 @@ import {
   HeartHandshake,
   Loader2,
   Lock,
+  Mail,
   MessageCircle,
+  Newspaper,
   RefreshCw,
   ShieldAlert,
   UserCheck,
@@ -21,6 +23,7 @@ import {
   getMyLatestWaChangeRequest,
   sendWaOtp,
   submitWaChangeRequest,
+  updateMemberCommunicationPrefs,
   updateMemberWellnessAndProfile,
   verifyWaOtp,
 } from '../lib/supabaseClient';
@@ -73,6 +76,14 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
   const [changeReasonInput, setChangeReasonInput] = useState('');
   const [isSubmittingChange, setIsSubmittingChange] = useState(false);
 
+  // Communication & receipt delivery preferences (auto-saved on slide toggle)
+  const [sendBillWa, setSendBillWa] = useState(true);
+  const [sendBillEmail, setSendBillEmail] = useState(true);
+  const [subscribeNewsletter, setSubscribeNewsletter] = useState(true);
+  const [savingPrefKey, setSavingPrefKey] = useState<
+    'send_bill_wa' | 'send_bill_email' | 'subscribe_newsletter' | null
+  >(null);
+
   const isWaVerified = Boolean(memberProfile?.phone_otentication);
 
   useEffect(() => {
@@ -88,6 +99,9 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
     setTherapistGender(notes.preferred_therapist_gender || 'any');
     setAllergies(notes.allergies || '');
     setMedicalConditions(notes.medical_conditions || '');
+    setSendBillWa(memberProfile.send_bill_wa ?? true);
+    setSendBillEmail(memberProfile.send_bill_email ?? true);
+    setSubscribeNewsletter(memberProfile.subscribe_newsletter ?? true);
 
     if (memberProfile.phone_otentication) {
       getMyLatestWaChangeRequest(memberProfile.id).then(setLatestChangeReq);
@@ -196,6 +210,44 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
       toast.error(err instanceof Error ? err.message : copy.saveError);
     } finally {
       setIsSubmittingChange(false);
+    }
+  };
+
+  const handleToggleCommPref = async (
+    key: 'send_bill_wa' | 'send_bill_email' | 'subscribe_newsletter',
+    nextValue: boolean
+  ) => {
+    if (key === 'send_bill_wa' && !isWaVerified) {
+      toast.info(copy.sendBillWaVerifyToast);
+      return;
+    }
+    if (savingPrefKey !== null) return;
+
+    const prevValue =
+      key === 'send_bill_wa'
+        ? sendBillWa
+        : key === 'send_bill_email'
+          ? sendBillEmail
+          : subscribeNewsletter;
+
+    if (key === 'send_bill_wa') setSendBillWa(nextValue);
+    else if (key === 'send_bill_email') setSendBillEmail(nextValue);
+    else setSubscribeNewsletter(nextValue);
+
+    setSavingPrefKey(key);
+    try {
+      const updated = await updateMemberCommunicationPrefs(memberProfile.auth_user_id, {
+        [key]: nextValue,
+      });
+      onProfileUpdated(updated);
+      toast.success(copy.commPrefSaved);
+    } catch {
+      if (key === 'send_bill_wa') setSendBillWa(prevValue);
+      else if (key === 'send_bill_email') setSendBillEmail(prevValue);
+      else setSubscribeNewsletter(prevValue);
+      toast.error(copy.commPrefError);
+    } finally {
+      setSavingPrefKey(null);
     }
   };
 
@@ -566,6 +618,151 @@ export const WellnessProfilePage: React.FC<WellnessProfilePageProps> = ({
           <span>{isSaving ? copy.saving : copy.saveBtn}</span>
         </button>
       </form>
+
+      {/* Receipts & Communications Auto-Save Preferences */}
+      <section className="mt-5 bg-white rounded-3xl p-5 border border-zen-sand/50 shadow-sm space-y-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-zen-moss font-semibold text-sm">
+            <BellRing className="w-4 h-4" />
+            <span>{copy.commPrefsTitle}</span>
+          </div>
+          <span className="text-[11px] text-zen-charcoal/60">{copy.commPrefsAutoSaveHint}</span>
+        </div>
+
+        {/* 1. Send Bill via WhatsApp (requires verified WA) */}
+        <div
+          className={`flex items-center justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${
+            isWaVerified
+              ? 'border-zen-sand/60 bg-zen-linen/30'
+              : 'border-amber-200/80 bg-amber-50/40'
+          }`}
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                isWaVerified
+                  ? 'bg-zen-matcha/15 text-zen-moss'
+                  : 'bg-amber-100 text-amber-700'
+              }`}
+            >
+              <MessageCircle className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zen-charcoal flex items-center gap-1.5">
+                <span>{copy.sendBillWaLabel}</span>
+                {!isWaVerified && <Lock className="w-3 h-3 text-amber-600 shrink-0" />}
+              </p>
+              <p className="text-[11px] text-zen-charcoal/70 mt-0.5 leading-relaxed">
+                {isWaVerified
+                  ? copy.sendBillWaDesc.replace('{phone}', memberProfile.phone_wa || phoneWa || '-')
+                  : copy.sendBillWaNeedVerify}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={isWaVerified ? sendBillWa : false}
+            aria-label={copy.sendBillWaLabel}
+            disabled={savingPrefKey === 'send_bill_wa'}
+            onClick={() => handleToggleCommPref('send_bill_wa', !sendBillWa)}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+              !isWaVerified
+                ? 'bg-stone-300 opacity-70'
+                : sendBillWa
+                  ? 'bg-zen-matcha'
+                  : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none flex h-6 w-6 transform items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                isWaVerified && sendBillWa ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            >
+              {savingPrefKey === 'send_bill_wa' && (
+                <Loader2 className="w-3 h-3 animate-spin text-zen-moss" />
+              )}
+            </span>
+          </button>
+        </div>
+
+        {/* 2. Send Bill via Email */}
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-zen-sand/60 bg-zen-linen/30 p-3.5">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-zen-matcha/15 text-zen-moss flex items-center justify-center shrink-0 mt-0.5">
+              <Mail className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zen-charcoal">{copy.sendBillEmailLabel}</p>
+              <p className="text-[11px] text-zen-charcoal/70 mt-0.5 leading-relaxed break-all">
+                {copy.sendBillEmailDesc.replace('{email}', memberProfile.email || '-')}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={sendBillEmail}
+            aria-label={copy.sendBillEmailLabel}
+            disabled={savingPrefKey === 'send_bill_email'}
+            onClick={() => handleToggleCommPref('send_bill_email', !sendBillEmail)}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+              sendBillEmail ? 'bg-zen-matcha' : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none flex h-6 w-6 transform items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                sendBillEmail ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            >
+              {savingPrefKey === 'send_bill_email' && (
+                <Loader2 className="w-3 h-3 animate-spin text-zen-moss" />
+              )}
+            </span>
+          </button>
+        </div>
+
+        {/* 3. Subscribe Newsletter */}
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-zen-sand/60 bg-zen-linen/30 p-3.5">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-zen-matcha/15 text-zen-moss flex items-center justify-center shrink-0 mt-0.5">
+              <Newspaper className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-zen-charcoal">
+                {copy.subscribeNewsletterLabel}
+              </p>
+              <p className="text-[11px] text-zen-charcoal/70 mt-0.5 leading-relaxed">
+                {copy.subscribeNewsletterDesc}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={subscribeNewsletter}
+            aria-label={copy.subscribeNewsletterLabel}
+            disabled={savingPrefKey === 'subscribe_newsletter'}
+            onClick={() => handleToggleCommPref('subscribe_newsletter', !subscribeNewsletter)}
+            className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none ${
+              subscribeNewsletter ? 'bg-zen-matcha' : 'bg-stone-300'
+            }`}
+          >
+            <span
+              className={`pointer-events-none flex h-6 w-6 transform items-center justify-center rounded-full bg-white shadow-sm transition-transform duration-200 ${
+                subscribeNewsletter ? 'translate-x-5' : 'translate-x-0'
+              }`}
+            >
+              {savingPrefKey === 'subscribe_newsletter' && (
+                <Loader2 className="w-3 h-3 animate-spin text-zen-moss" />
+              )}
+            </span>
+          </button>
+        </div>
+      </section>
 
       {/* Request Change WA Number Modal */}
       {changeModalOpen && (

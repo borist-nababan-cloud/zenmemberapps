@@ -757,6 +757,9 @@ export async function fetchMemberProfile(authUserId: string, email?: string, ful
         active: true,
         pin_setup: false,
         phone_otentication: false,
+        send_bill_wa: true,
+        send_bill_email: true,
+        subscribe_newsletter: true,
         register_date: new Date().toISOString()
       };
 
@@ -1215,6 +1218,33 @@ export async function updateMemberWellnessAndProfile(
     .from('web_members')
     .update({
       ...payload,
+      update_at: new Date().toISOString(),
+    })
+    .eq('auth_user_id', authUserId)
+    .select('*')
+    .single();
+
+  if (error) {
+    throw error;
+  }
+  return data as WebMember;
+}
+
+/**
+ * Auto-save member receipt delivery & newsletter communication preferences in `public.web_members`
+ */
+export async function updateMemberCommunicationPrefs(
+  authUserId: string,
+  prefs: Partial<{
+    send_bill_wa: boolean;
+    send_bill_email: boolean;
+    subscribe_newsletter: boolean;
+  }>
+): Promise<WebMember> {
+  const { data, error } = await supabase
+    .from('web_members')
+    .update({
+      ...prefs,
       update_at: new Date().toISOString(),
     })
     .eq('auth_user_id', authUserId)

@@ -100,6 +100,18 @@ export const appCopy: Record<
       waChangeSubmitBtn: string;
       waChangeSuccess: string;
       waChangeCancel: string;
+      commPrefsTitle: string;
+      commPrefsAutoSaveHint: string;
+      sendBillWaLabel: string;
+      sendBillWaDesc: string;
+      sendBillWaNeedVerify: string;
+      sendBillWaVerifyToast: string;
+      sendBillEmailLabel: string;
+      sendBillEmailDesc: string;
+      subscribeNewsletterLabel: string;
+      subscribeNewsletterDesc: string;
+      commPrefSaved: string;
+      commPrefError: string;
     };
     activity: {
       title: string;
@@ -229,6 +241,18 @@ export const appCopy: Record<
       waChangeSubmitBtn: 'Submit Request',
       waChangeSuccess: 'Your WhatsApp change request has been submitted for admin review.',
       waChangeCancel: 'Cancel',
+      commPrefsTitle: 'Receipts & Communications',
+      commPrefsAutoSaveHint: 'Changes are saved automatically',
+      sendBillWaLabel: 'Send Bill via WhatsApp',
+      sendBillWaDesc: 'Receive digital receipts on your verified WhatsApp ({phone})',
+      sendBillWaNeedVerify: 'Requires a verified WhatsApp number above before receiving receipts',
+      sendBillWaVerifyToast: 'Please verify your WhatsApp number above to enable WhatsApp receipts.',
+      sendBillEmailLabel: 'Send Bill via Email',
+      sendBillEmailDesc: 'Receive digital receipts at {email}',
+      subscribeNewsletterLabel: 'Subscribe Newsletter',
+      subscribeNewsletterDesc: 'Receive exclusive wellness tips, seasonal promos, and branch updates',
+      commPrefSaved: 'Preference updated.',
+      commPrefError: 'Failed to update preference. Please try again.',
     },
     activity: {
       title: 'My Activity',
@@ -357,6 +381,18 @@ export const appCopy: Record<
       waChangeSubmitBtn: 'Kirim Pengajuan',
       waChangeSuccess: 'Pengajuan perubahan nomor WhatsApp berhasil dikirim untuk ditinjau admin.',
       waChangeCancel: 'Batal',
+      commPrefsTitle: 'Struk Digital & Komunikasi',
+      commPrefsAutoSaveHint: 'Perubahan disimpan otomatis',
+      sendBillWaLabel: 'Kirim Struk via WhatsApp',
+      sendBillWaDesc: 'Terima struk transaksi ke WhatsApp terverifikasi ({phone})',
+      sendBillWaNeedVerify: 'Memerlukan verifikasi nomor WhatsApp di atas terlebih dahulu',
+      sendBillWaVerifyToast: 'Silakan verifikasi nomor WhatsApp Anda di atas untuk mengaktifkan pengiriman struk WA.',
+      sendBillEmailLabel: 'Kirim Struk via Email',
+      sendBillEmailDesc: 'Terima struk transaksi ke email {email}',
+      subscribeNewsletterLabel: 'Langganan Newsletter',
+      subscribeNewsletterDesc: 'Dapatkan tips wellness, promo musiman, dan kabar cabang terbaru',
+      commPrefSaved: 'Preferensi berhasil diperbarui.',
+      commPrefError: 'Gagal memperbarui preferensi. Silakan coba lagi.',
     },
     activity: {
       title: 'Aktivitas Saya',

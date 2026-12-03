@@ -123,6 +123,9 @@ export interface WebMember {
   loyalty_points?: number;
   tier_level?: 'SILVER' | 'GOLD' | 'PLATINUM';
   member_code?: string | null;
+  send_bill_wa?: boolean;
+  send_bill_email?: boolean;
+  subscribe_newsletter?: boolean;
   active: boolean;
   pin_setup: boolean;
   phone_otentication: boolean;
