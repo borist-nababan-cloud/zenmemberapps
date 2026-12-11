@@ -9,12 +9,17 @@ import type {
   WebMember,
   WellnessNotes,
   MemberRatingItem,
+  MemberGuestRatingsActivity,
+  SubmitMemberRatingPayload,
+  SubmitMemberRatingResult,
   WaChangeRequest,
   WebTestimonial,
   ChatRoom,
   ChatMessage,
   ChatKnowledge,
-  WebNewsPromo
+  WebNewsPromo,
+  BookingRequestGuestInput,
+  MemberBookingOverview
 } from '../types';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -1302,13 +1307,84 @@ export async function saveMemberFcmToken(authUserId: string, fcmToken: string): 
 /**
  * Fetch authenticated member's own guest rating submissions via secure RPC
  */
-export async function getMyMemberRatings(limit = 20): Promise<MemberRatingItem[]> {
+export async function getMyMemberRatings(limit = 10): Promise<MemberRatingItem[]> {
   const { data, error } = await supabase.rpc('get_my_member_ratings', { p_limit: limit });
   if (error) {
     console.warn('Error fetching member ratings:', error.message);
     return [];
   }
   return (data || []) as MemberRatingItem[];
+}
+
+/**
+ * Fetch lightweight pending visit rating count (max 10) for BottomNav badge
+ */
+export async function getMemberPendingRatingCount(): Promise<number> {
+  try {
+    const { data, error } = await supabase.rpc('get_member_pending_rating_count');
+    if (error) {
+      console.warn('Error fetching pending rating count:', error.message);
+      return 0;
+    }
+    return typeof data === 'number' && Number.isFinite(data) ? data : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Fetch last 10 pending visits (ot_pos_guest_rating) and last 10 rated visits (web_guest_rating_submissions)
+ */
+export async function getMemberGuestRatingsActivity(limit = 10): Promise<MemberGuestRatingsActivity> {
+  const safeLimit = Math.min(Math.max(limit, 1), 10);
+  const { data, error } = await supabase.rpc('get_member_guest_ratings_activity', {
+    p_limit: safeLimit,
+  });
+
+  if (error) {
+    throw error;
+  }
+
+  const parsed = (data || {}) as Partial<MemberGuestRatingsActivity>;
+  return {
+    pending_total_count: typeof parsed.pending_total_count === 'number' ? parsed.pending_total_count : 0,
+    pending: Array.isArray(parsed.pending) ? parsed.pending : [],
+    rated: Array.isArray(parsed.rated) ? parsed.rated : [],
+  };
+}
+
+/**
+ * Submit a 3-dimension guest rating via existing secure RPC submit_guest_rating
+ */
+export async function submitMemberGuestRating(
+  payload: SubmitMemberRatingPayload
+): Promise<SubmitMemberRatingResult> {
+  const { data, error } = await supabase.rpc('submit_guest_rating', {
+    p_ratingcode: payload.ratingcode,
+    p_outlet_rate: payload.outlet_rate,
+    p_tr_rate: payload.tr_rate,
+    p_room_rate: payload.room_rate,
+    p_outlet_notes: payload.outlet_notes.trim() || null,
+    p_outlet_tags: payload.outlet_tags,
+    p_tr_notes: payload.tr_notes.trim() || null,
+    p_tr_tags: payload.tr_tags,
+    p_room_notes: payload.room_notes.trim() || null,
+    p_room_tags: payload.room_tags,
+    p_as_anonim: payload.as_anonim,
+    p_guest_name: payload.as_anonim ? null : payload.guest_name.trim() || null,
+    p_guest_email: payload.as_anonim ? null : payload.guest_email.trim() || null,
+    p_language: payload.language,
+  });
+
+  if (error) {
+    throw new Error(error.code || error.message || 'SUBMIT_FAILED');
+  }
+
+  if (!data || typeof data !== 'object') {
+    throw new Error('EMPTY_SUBMIT_RESPONSE');
+  }
+
+  return data as SubmitMemberRatingResult;
 }
 
 /**
@@ -1427,5 +1503,94 @@ export async function submitWaChangeRequest(params: {
   }
   return data as WaChangeRequest;
 }
+
+/**
+ * Submit a pre-confirmation booking request from Zen Members App (requires verified WhatsApp).
+ */
+export async function createMemberBookingRequest(params: {
+  kode_outlet: string;
+  requested_date: string;
+  requested_time: string;
+  notes?: string | null;
+  guests: BookingRequestGuestInput[];
+}): Promise<{
+  success: boolean;
+  id: string;
+  request_number: string;
+  chat_room_id: string;
+  status: string;
+}> {
+  const { data, error } = await supabase.rpc('create_member_booking_request', {
+    p_kode_outlet: params.kode_outlet,
+    p_requested_date: params.requested_date,
+    p_requested_time: params.requested_time,
+    p_notes: params.notes?.trim() || null,
+    p_guests: params.guests,
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Failed to submit booking request.');
+  }
+
+  return data as {
+    success: boolean;
+    id: string;
+    request_number: string;
+    chat_room_id: string;
+    status: string;
+  };
+}
+
+/**
+ * Fetch member's pre-confirmation requests and confirmed official bookings.
+ */
+export async function getMyBookingOverview(limit = 20): Promise<MemberBookingOverview> {
+  const { data, error } = await supabase.rpc('get_my_booking_overview', {
+    p_limit: limit,
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Failed to load bookings.');
+  }
+
+  const parsed = (data || {}) as Partial<MemberBookingOverview>;
+  return {
+    active_request_count:
+      typeof parsed.active_request_count === 'number' ? parsed.active_request_count : 0,
+    requests: Array.isArray(parsed.requests) ? parsed.requests : [],
+    bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+  };
+}
+
+/**
+ * Cancel an active pre-confirmation booking request by the owning member.
+ */
+export async function cancelMemberBookingRequest(
+  requestId: string,
+  reason?: string | null
+): Promise<{ success: boolean; id: string; status: string }> {
+  const { data, error } = await supabase.rpc('cancel_member_booking_request', {
+    p_request_id: requestId,
+    p_reason: reason?.trim() || null,
+  });
+
+  if (error) {
+    throw new Error(error.message || 'Failed to cancel booking request.');
+  }
+
+  return data as { success: boolean; id: string; status: string };
+}
+
+/**
+ * Clear unread_by_member flag on a booking request's chat room.
+ */
+export async function markChatRoomReadByMember(roomId: string): Promise<void> {
+  if (!roomId) return;
+  await supabase
+    .from('web_chat_rooms')
+    .update({ unread_by_member: false })
+    .eq('id', roomId);
+}
+
 
 

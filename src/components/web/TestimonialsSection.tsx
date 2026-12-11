@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import type { WebTestimonial } from '../../types';
 import type { User } from '@supabase/supabase-js';
 import { fetchPublicTestimonials } from '../../lib/supabaseClient';
+import { useLanguage } from '../../lib/i18n';
 import {
   Quote,
   MapPin,
@@ -19,14 +20,17 @@ import {
 interface TestimonialsSectionProps {
   currentUser: User | null;
   onOpenTestimonial: () => void;
+  onOpenMyReviews?: () => void;
   onLoginGoogle: () => void;
 }
 
 export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
   currentUser,
   onOpenTestimonial,
+  onOpenMyReviews,
   onLoginGoogle
 }) => {
+  const { language } = useLanguage();
   const [testimonials, setTestimonials] = useState<WebTestimonial[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
@@ -109,16 +113,27 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({
           </p>
 
           {/* Write Review Trigger Button */}
-          <div className="inline-block">
+          <div className="flex flex-wrap items-center justify-center gap-3">
             {currentUser ? (
-              <button
-                type="button"
-                onClick={onOpenTestimonial}
-                className="inline-flex items-center gap-2 bg-[#889D35] hover:bg-[#6E8027] text-white text-xs uppercase tracking-wider font-semibold px-6 py-3 rounded-full shadow-md hover:shadow-lg transition transform active:scale-95 cursor-pointer"
-              >
-                <MessageSquarePlus className="w-4 h-4" />
-                <span>Tulis Ulasan Pengalaman Anda</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenTestimonial}
+                  className="inline-flex items-center gap-2 bg-[#889D35] hover:bg-[#6E8027] text-white text-xs uppercase tracking-wider font-semibold px-6 py-3 rounded-full shadow-md hover:shadow-lg transition transform active:scale-95 cursor-pointer"
+                >
+                  <MessageSquarePlus className="w-4 h-4" />
+                  <span>Tulis Ulasan Pengalaman Anda</span>
+                </button>
+                {onOpenMyReviews && (
+                  <button
+                    type="button"
+                    onClick={onOpenMyReviews}
+                    className="inline-flex items-center gap-2 bg-white hover:bg-neutral-50 text-[#3C3C32] border border-[#D2C0A7] hover:border-[#889D35] text-xs font-semibold px-5 py-3 rounded-full shadow-sm transition transform active:scale-95 cursor-pointer"
+                  >
+                    <span>{language === 'en' ? 'My Reviews' : 'Ulasan Saya'}</span>
+                  </button>
+                )}
+              </>
             ) : (
               <button
                 type="button"

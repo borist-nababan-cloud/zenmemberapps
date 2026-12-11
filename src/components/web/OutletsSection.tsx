@@ -17,7 +17,8 @@ import {
   Wifi,
   Car,
   Heart,
-  Image as ImageIcon
+  Image as ImageIcon,
+  CalendarPlus
 } from 'lucide-react';
 
 interface OutletsSectionProps {
@@ -25,12 +26,19 @@ interface OutletsSectionProps {
   outletFacilities?: OutletFacility[];
   isLoading: boolean;
   onSelectOutlet?: (kodeOutlet: string) => void;
+  showBookButton?: boolean;
+  bookButtonLabel?: string;
+  compactTop?: boolean;
 }
 
 export const OutletsSection: React.FC<OutletsSectionProps> = ({
   outlets,
   outletFacilities = [],
   isLoading,
+  onSelectOutlet,
+  showBookButton = false,
+  bookButtonLabel,
+  compactTop = false,
 }) => {
   const { language, t, getLocalizedText } = useLanguage();
   const [selectedCity, setSelectedCity] = useState<string>('ALL');
@@ -76,7 +84,10 @@ export const OutletsSection: React.FC<OutletsSectionProps> = ({
     : [];
 
   return (
-    <section id="outlet" className="py-24 sm:py-32 bg-[#F8F5F1] relative font-sans">
+    <section
+      id="outlet"
+      className={`${compactTop ? 'py-6 sm:py-8' : 'py-24 sm:py-32'} bg-[#F8F5F1] relative font-sans`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
@@ -196,6 +207,20 @@ export const OutletsSection: React.FC<OutletsSectionProps> = ({
 
                   {/* Actions Bar */}
                   <div className="space-y-2.5 pt-2">
+                    {showBookButton && onSelectOutlet && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectOutlet(outlet.kode_outlet)}
+                        className="w-full bg-[#889D35] hover:bg-[#6E8027] text-white py-2.5 px-4 rounded-xl text-xs uppercase tracking-wider font-semibold transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                      >
+                        <CalendarPlus className="w-3.5 h-3.5" />
+                        <span>
+                          {bookButtonLabel ||
+                            (language === 'en' ? 'Book at This Branch' : 'Book di Cabang Ini')}
+                        </span>
+                      </button>
+                    )}
+
                     {/* Direction Maps Link */}
                     <a
                       href={mapsUrl}

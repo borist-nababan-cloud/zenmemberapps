@@ -8,6 +8,8 @@ import {
   fetchHoldingContact,
   fetchOutletFacilities,
   fetchMemberProfile,
+  getMemberPendingRatingCount,
+  getMyBookingOverview,
   recordMemberAppTelemetry,
   saveMemberFcmToken,
 } from './lib/supabaseClient';
@@ -34,12 +36,14 @@ import { TestimonialsSection } from './components/web/TestimonialsSection';
 import { Footer } from './components/web/Footer';
 import { FloatingChatWidget } from './components/web/FloatingChatWidget';
 import { TestimonialModal } from './components/web/TestimonialModal';
+import { MyPublicReviewsModal } from './components/MyPublicReviewsModal';
 
 import { MemberCardPage } from './pages/MemberCardPage';
-import { WellnessProfilePage } from './pages/WellnessProfilePage';
+import { BookingPage } from './pages/BookingPage';
 import { ActivityPage } from './pages/ActivityPage';
 import { AccountPage } from './pages/AccountPage';
 import { LegalPages, type LegalPageType } from './pages/LegalPages';
+import { MemberHomeBanner } from './components/MemberHomeBanner';
 
 function detectLegalPageFromPath(): LegalPageType | null {
   if (typeof window === 'undefined') return null;
@@ -65,6 +69,12 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [legalPage, setLegalPage] = useState<LegalPageType | null>(() => detectLegalPageFromPath());
   const [isTestimonialModalOpen, setIsTestimonialModalOpen] = useState(false);
+  const [isMyReviewsModalOpen, setIsMyReviewsModalOpen] = useState(false);
+  const [testimonialRefreshKey, setTestimonialRefreshKey] = useState(0);
+  const [pendingRatingCount, setPendingRatingCount] = useState(0);
+  const [activeBookingCount, setActiveBookingCount] = useState(0);
+  const [accountInitialSubTab, setAccountInitialSubTab] = useState<'profile' | 'wellness'>('profile');
+  const [accountSubTabKey, setAccountSubTabKey] = useState(0);
 
   const openLegalPage = (page: LegalPageType) => {
     setLegalPage(page);
@@ -96,6 +106,10 @@ export function App() {
       );
       setMemberProfile(profile);
       void recordMemberAppTelemetry(user.id, getAppPlatform());
+      void getMemberPendingRatingCount().then(setPendingRatingCount);
+      void getMyBookingOverview(10)
+        .then((res) => setActiveBookingCount(res.active_request_count))
+        .catch(() => {});
     } catch (err) {
       console.warn('Failed to sync member profile:', err);
     }
@@ -135,6 +149,8 @@ export function App() {
         void syncMember(user);
       } else {
         setMemberProfile(null);
+        setPendingRatingCount(0);
+        setActiveBookingCount(0);
       }
     });
 
@@ -168,8 +184,12 @@ export function App() {
       },
       onNotificationTap: (data) => {
         const tab = data?.tab;
-        if (tab === 'card' || tab === 'wellness' || tab === 'activity' || tab === 'account') {
+        if (tab === 'card' || tab === 'book' || tab === 'activity' || tab === 'account') {
           setActiveTab(tab);
+        } else if (tab === 'wellness') {
+          setAccountInitialSubTab('wellness');
+          setAccountSubTabKey((k) => k + 1);
+          setActiveTab('account');
         } else {
           setActiveTab('home');
         }
@@ -211,8 +231,16 @@ export function App() {
     await supabase.auth.signOut();
     setCurrentUser(null);
     setMemberProfile(null);
+    setPendingRatingCount(0);
+    setActiveBookingCount(0);
     setActiveTab('home');
     setShowLoginScreen(true);
+  };
+
+  const openAccountProfileForWa = () => {
+    setAccountInitialSubTab('profile');
+    setAccountSubTabKey((k) => k + 1);
+    setActiveTab('account');
   };
 
   const handleScrollTo = (id: string) => {
@@ -252,35 +280,58 @@ export function App() {
             memberProfile={memberProfile}
             isAuthenticated={!!currentUser}
             onOpenLogin={() => setShowLoginScreen(true)}
-            onGoToAccount={() => setActiveTab('account')}
+            onGoToAccount={() => {
+              setAccountInitialSubTab('profile');
+              setAccountSubTabKey((k) => k + 1);
+              setActiveTab('account');
+            }}
           />
 
           <main className="flex-1">
             {activeTab === 'home' && (
-              <>
-                <HeroSection
-                  onBookClick={() => handleScrollTo('outlets')}
-                />
-                <NewsPromoSection />
-                <PhilosophySection />
-                <ServicesSection
-                  services={services}
-                  isLoading={isLoadingServices}
-                />
-                <OutletsSection
-                  outlets={outlets}
-                  outletFacilities={outletFacilities}
-                  isLoading={isLoadingOutlets}
-                  onSelectOutlet={() => handleScrollTo('outlets')}
-                />
-                <GallerySection />
-                <TestimonialsSection
-                  currentUser={currentUser}
-                  onOpenTestimonial={() => setIsTestimonialModalOpen(true)}
-                  onLoginGoogle={() => setShowLoginScreen(true)}
-                />
-                <Footer holdingContact={holdingContact} />
-              </>
+              currentUser ? (
+                <>
+                  <MemberHomeBanner
+                    memberProfile={memberProfile}
+                    outlets={outlets}
+                    onBookNow={() => setActiveTab('book')}
+                    onOpenCard={() => setActiveTab('card')}
+                    onVerifyWa={openAccountProfileForWa}
+                  />
+                  <NewsPromoSection />
+                  <ServicesSection
+                    services={services}
+                    isLoading={isLoadingServices}
+                  />
+                  <Footer holdingContact={holdingContact} />
+                </>
+              ) : (
+                <>
+                  <HeroSection
+                    onBookClick={() => handleScrollTo('outlets')}
+                  />
+                  <NewsPromoSection />
+                  <PhilosophySection />
+                  <ServicesSection
+                    services={services}
+                    isLoading={isLoadingServices}
+                  />
+                  <OutletsSection
+                    outlets={outlets}
+                    outletFacilities={outletFacilities}
+                    isLoading={isLoadingOutlets}
+                    onSelectOutlet={() => handleScrollTo('outlets')}
+                  />
+                  <GallerySection />
+                  <TestimonialsSection
+                    currentUser={currentUser}
+                    onOpenTestimonial={() => setIsTestimonialModalOpen(true)}
+                    onOpenMyReviews={() => setIsMyReviewsModalOpen(true)}
+                    onLoginGoogle={() => setShowLoginScreen(true)}
+                  />
+                  <Footer holdingContact={holdingContact} />
+                </>
+              )
             )}
 
             {activeTab === 'card' && (
@@ -292,13 +343,16 @@ export function App() {
               />
             )}
 
-            {activeTab === 'wellness' && (
-              <WellnessProfilePage
+            {activeTab === 'book' && (
+              <BookingPage
                 memberProfile={memberProfile}
                 outlets={outlets}
+                outletFacilities={outletFacilities}
+                isLoadingOutlets={isLoadingOutlets}
                 isAuthenticated={!!currentUser}
                 onOpenLogin={() => setShowLoginScreen(true)}
-                onProfileUpdated={(updated) => setMemberProfile(updated)}
+                onGoToVerifyWa={openAccountProfileForWa}
+                onActiveRequestCountChange={setActiveBookingCount}
               />
             )}
 
@@ -308,21 +362,32 @@ export function App() {
                 isAuthenticated={!!currentUser}
                 onOpenLogin={() => setShowLoginScreen(true)}
                 onOpenWriteReview={() => setIsTestimonialModalOpen(true)}
+                onPendingCountChange={setPendingRatingCount}
               />
             )}
 
             {activeTab === 'account' && (
               <AccountPage
                 memberProfile={memberProfile}
+                outlets={outlets}
                 isAuthenticated={!!currentUser}
+                initialSubTab={accountInitialSubTab}
+                subTabRequestKey={accountSubTabKey}
                 onOpenLogin={() => setShowLoginScreen(true)}
                 onLogout={handleLogout}
                 onOpenLegal={openLegalPage}
+                onOpenMyReviews={() => setIsMyReviewsModalOpen(true)}
+                onProfileUpdated={(updated) => setMemberProfile(updated)}
               />
             )}
           </main>
 
-          <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+          <BottomNav
+            activeTab={activeTab}
+            onSelectTab={setActiveTab}
+            pendingRatingCount={currentUser ? pendingRatingCount : 0}
+            activeBookingCount={currentUser ? activeBookingCount : 0}
+          />
 
           <FloatingChatWidget
             currentUser={currentUser}
@@ -333,13 +398,28 @@ export function App() {
           />
 
           {memberProfile && (
-            <TestimonialModal
-              isOpen={isTestimonialModalOpen}
-              onClose={() => setIsTestimonialModalOpen(false)}
-              member={memberProfile}
-              outlets={outlets}
-              onSubmitted={() => setIsTestimonialModalOpen(false)}
-            />
+            <>
+              <MyPublicReviewsModal
+                isOpen={isMyReviewsModalOpen}
+                memberProfile={memberProfile}
+                refreshKey={testimonialRefreshKey}
+                onClose={() => setIsMyReviewsModalOpen(false)}
+                onOpenWriteReview={() => {
+                  setIsMyReviewsModalOpen(false);
+                  setIsTestimonialModalOpen(true);
+                }}
+              />
+              <TestimonialModal
+                isOpen={isTestimonialModalOpen}
+                onClose={() => setIsTestimonialModalOpen(false)}
+                member={memberProfile}
+                outlets={outlets}
+                onSubmitted={() => {
+                  setTestimonialRefreshKey((k) => k + 1);
+                  setIsTestimonialModalOpen(false);
+                }}
+              />
+            </>
           )}
         </div>
       )}

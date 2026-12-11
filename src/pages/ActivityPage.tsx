@@ -1,15 +1,34 @@
-import React, { useEffect, useState } from 'react';
-import { Lock, MessageSquarePlus, Star } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  Calendar,
+  ChevronRight,
+  Home,
+  Lock,
+  MapPin,
+  RefreshCw,
+  Star,
+  User as UserIcon,
+} from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { appCopy } from '../lib/appTranslations';
-import { getMyMemberRatings, getMyMemberTestimonials } from '../lib/supabaseClient';
-import type { MemberRatingItem, WebMember, WebTestimonial } from '../types';
+import { formatVisitDate, getTherapistDeptLabel } from '../lib/guestRatingMeta';
+import { getMemberGuestRatingsActivity } from '../lib/supabaseClient';
+import type {
+  PendingGuestRatingItem,
+  RatedGuestRatingItem,
+  WebMember,
+} from '../types';
+import { MemberRatingModal } from '../components/rating/MemberRatingModal';
+import { RatedVisitDetailModal } from '../components/rating/RatedVisitDetailModal';
+import { SmileScorePill } from '../components/rating/SmileRatingSelector';
 
 interface ActivityPageProps {
   memberProfile: WebMember | null;
   isAuthenticated: boolean;
   onOpenLogin: () => void;
   onOpenWriteReview: () => void;
+  onPendingCountChange?: (count: number) => void;
 }
 
 export const ActivityPage: React.FC<ActivityPageProps> = ({
@@ -17,29 +36,40 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
   isAuthenticated,
   onOpenLogin,
   onOpenWriteReview,
+  onPendingCountChange,
 }) => {
   const { language } = useLanguage();
   const copy = appCopy[language].activity;
   const gateCopy = appCopy[language].authGate;
 
-  const [tab, setTab] = useState<'ratings' | 'reviews'>('ratings');
-  const [ratings, setRatings] = useState<MemberRatingItem[]>([]);
-  const [reviews, setReviews] = useState<WebTestimonial[]>([]);
+  const [tab, setTab] = useState<'pending' | 'rated'>('pending');
+  const [pendingVisits, setPendingVisits] = useState<PendingGuestRatingItem[]>([]);
+  const [ratedVisits, setRatedVisits] = useState<RatedGuestRatingItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [selectedPending, setSelectedPending] = useState<PendingGuestRatingItem | null>(null);
+  const [selectedRated, setSelectedRated] = useState<RatedGuestRatingItem | null>(null);
 
-  useEffect(() => {
+  const loadActivity = useCallback(async () => {
     if (!isAuthenticated || !memberProfile) return;
     setLoading(true);
-    Promise.all([
-      getMyMemberRatings(20),
-      getMyMemberTestimonials(memberProfile.auth_user_id),
-    ])
-      .then(([rData, tData]) => {
-        setRatings(rData);
-        setReviews(tData);
-      })
-      .finally(() => setLoading(false));
-  }, [isAuthenticated, memberProfile]);
+    setLoadError(false);
+    try {
+      const data = await getMemberGuestRatingsActivity(10);
+      setPendingVisits(data.pending);
+      setRatedVisits(data.rated);
+      onPendingCountChange?.(data.pending_total_count);
+    } catch (err) {
+      console.warn('Error loading guest ratings activity:', err);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [isAuthenticated, memberProfile, onPendingCountChange]);
+
+  useEffect(() => {
+    void loadActivity();
+  }, [loadActivity]);
 
   if (!isAuthenticated || !memberProfile) {
     return (
@@ -66,6 +96,7 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
 
   return (
     <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
+      {/* Page Header */}
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl font-semibold text-zen-charcoal">{copy.title}</h1>
@@ -73,108 +104,239 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
         </div>
         <button
           type="button"
-          onClick={onOpenWriteReview}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zen-matcha text-white text-xs font-semibold hover:bg-zen-moss transition-colors shrink-0"
+          onClick={() => void loadActivity()}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-zen-sand/70 text-zen-charcoal text-xs font-semibold hover:border-zen-matcha transition-colors disabled:opacity-60 shrink-0"
         >
-          <MessageSquarePlus className="w-4 h-4" />
-          <span>{copy.writeReviewCta}</span>
+          <RefreshCw className={`w-3.5 h-3.5 text-zen-matcha ${loading ? 'animate-spin' : ''}`} />
+          <span>{copy.refreshBtn}</span>
         </button>
       </div>
 
-      {/* Sub Tabs */}
-      <div className="grid grid-cols-2 bg-white p-1 rounded-2xl border border-zen-sand/50">
+      {/* 2 Sub Tabs: To Rate | Already Rated */}
+      <div className="grid grid-cols-2 bg-white p-1 rounded-2xl border border-zen-sand/50 shadow-sm">
         <button
           type="button"
-          onClick={() => setTab('ratings')}
-          className={`py-2 rounded-xl text-xs font-semibold transition-colors ${
-            tab === 'ratings' ? 'bg-zen-matcha text-white' : 'text-zen-charcoal/70'
+          onClick={() => setTab('pending')}
+          className={`py-2.5 px-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 ${
+            tab === 'pending' ? 'bg-zen-matcha text-white' : 'text-zen-charcoal/70'
           }`}
         >
-          {copy.ratingsTab} ({ratings.length})
+          {pendingVisits.length > 0 && (
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                tab === 'pending' ? 'bg-white' : 'bg-zen-matcha'
+              }`}
+            />
+          )}
+          <span className="truncate">
+            {copy.toRateTab} ({pendingVisits.length})
+          </span>
         </button>
         <button
           type="button"
-          onClick={() => setTab('reviews')}
-          className={`py-2 rounded-xl text-xs font-semibold transition-colors ${
-            tab === 'reviews' ? 'bg-zen-matcha text-white' : 'text-zen-charcoal/70'
+          onClick={() => setTab('rated')}
+          className={`py-2.5 px-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 ${
+            tab === 'rated' ? 'bg-zen-matcha text-white' : 'text-zen-charcoal/70'
           }`}
         >
-          {copy.reviewsTab} ({reviews.length})
+          <span className="truncate">
+            {copy.ratedTab} ({ratedVisits.length})
+          </span>
         </button>
       </div>
 
-      {loading ? (
+      {loadError && (
+        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-between gap-3 text-xs text-red-700">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{copy.loadError}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => void loadActivity()}
+            className="font-semibold underline shrink-0"
+          >
+            {copy.refreshBtn}
+          </button>
+        </div>
+      )}
+
+      {loading && pendingVisits.length === 0 && ratedVisits.length === 0 ? (
         <div className="space-y-3">
-          {[1, 2].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-white/70 animate-pulse border border-zen-sand/40" />
+          {[1, 2, 3].map((i) => (
+            <div
+              key={i}
+              className="h-32 rounded-3xl bg-white/75 animate-pulse border border-zen-sand/40"
+            />
           ))}
         </div>
-      ) : tab === 'ratings' ? (
-        ratings.length === 0 ? (
-          <div className="bg-white rounded-2xl p-8 text-center text-sm text-zen-charcoal/65 border border-zen-sand/50">
-            {copy.emptyRatings}
+      ) : tab === 'pending' ? (
+        pendingVisits.length === 0 ? (
+          <div className="bg-white rounded-3xl p-8 text-center text-sm text-zen-charcoal/70 border border-zen-sand/50 shadow-sm">
+            {copy.emptyToRate}
           </div>
         ) : (
           <div className="space-y-3">
-            {ratings.map((item) => (
-              <div
-                key={item.uid}
-                className="bg-white rounded-2xl p-4 border border-zen-sand/50 shadow-sm space-y-2"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-sm text-zen-charcoal">{item.name_outlet}</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zen-matcha/10 text-zen-moss text-xs font-semibold">
+            {pendingVisits.map((item) => {
+              const deptLabel = getTherapistDeptLabel(item.therapist?.departemen, language);
+              return (
+                <div
+                  key={item.uid}
+                  className="bg-white rounded-3xl p-4 sm:p-5 border border-zen-sand/50 shadow-sm space-y-3.5"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-base font-semibold text-zen-charcoal truncate">
+                        {item.outlet.name_outlet}
+                      </h3>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zen-charcoal/65 mt-1">
+                        <span className="inline-flex items-center gap-1">
+                          <Calendar className="w-3.5 h-3.5 text-zen-matcha shrink-0" />
+                          <span>{formatVisitDate(item.tanggal, language)}</span>
+                        </span>
+                        {item.outlet.city && (
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-zen-matcha shrink-0" />
+                            <span>{item.outlet.city}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {item.room && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zen-linen border border-zen-sand/60 text-[11px] font-medium text-zen-charcoal shrink-0">
+                        <Home className="w-3 h-3 text-zen-matcha" />
+                        <span>
+                          {copy.roomPrefix} {item.room.room_id}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Privacy-safe Therapist Mini Badge (code & ID only) */}
+                  {item.therapist && (
+                    <div className="p-2.5 rounded-2xl bg-zen-linen/65 border border-zen-sand/50 flex items-center gap-2.5 text-xs">
+                      {item.therapist.photo_url ? (
+                        <img
+                          src={item.therapist.photo_url}
+                          alt={copy.therapistLabel}
+                          className="w-9 h-9 rounded-full object-cover border border-zen-matcha/40 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-zen-matcha/15 text-zen-moss flex items-center justify-center shrink-0">
+                          <UserIcon className="w-4 h-4" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-3 text-[11px] text-zen-charcoal/75">
+                          <span>
+                            {copy.therapistCodeLabel}:{' '}
+                            <strong className="font-mono text-zen-charcoal">
+                              {item.therapist.kodekaryawan || '-'}
+                            </strong>
+                          </span>
+                          <span>
+                            {copy.therapistIdLabel}:{' '}
+                            <strong className="font-mono text-zen-charcoal">
+                              {item.therapist.idkaryawan || '-'}
+                            </strong>
+                          </span>
+                        </div>
+                        {deptLabel && (
+                          <p className="text-[11px] font-medium text-zen-moss truncate">
+                            {deptLabel}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedPending(item)}
+                    className="w-full py-3 rounded-2xl bg-zen-matcha hover:bg-zen-moss text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm"
+                  >
+                    <Star className="w-4 h-4" />
+                    <span>{copy.rateNowBtn}</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )
+      ) : ratedVisits.length === 0 ? (
+        <div className="bg-white rounded-3xl p-8 text-center text-sm text-zen-charcoal/70 border border-zen-sand/50 shadow-sm">
+          {copy.emptyRated}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {ratedVisits.map((item) => (
+            <button
+              key={item.uid}
+              type="button"
+              onClick={() => setSelectedRated(item)}
+              className="w-full text-left bg-white rounded-3xl p-4 sm:p-5 border border-zen-sand/50 hover:border-zen-matcha shadow-sm space-y-3 transition-colors"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-serif text-base font-semibold text-zen-charcoal truncate">
+                    {item.outlet.name_outlet}
+                  </h3>
+                  <p className="text-xs text-zen-charcoal/65 flex items-center gap-1.5 mt-0.5">
+                    <Calendar className="w-3.5 h-3.5 text-zen-matcha shrink-0" />
+                    <span>{formatVisitDate(item.tanggal, language)}</span>
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-zen-matcha/10 text-zen-moss text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-zen-matcha text-zen-matcha" />
                     {Number(item.avg_rate).toFixed(1)}
                   </span>
                 </div>
-                {item.notes && <p className="text-xs text-zen-charcoal/80">{item.notes}</p>}
-                <p className="text-[11px] text-zen-charcoal/50">
-                  {new Date(item.created_at).toLocaleDateString(
-                    language === 'en' ? 'en-US' : 'id-ID',
-                    { day: 'numeric', month: 'short', year: 'numeric' }
-                  )}
-                </p>
               </div>
-            ))}
-          </div>
-        )
-      ) : reviews.length === 0 ? (
-        <div className="bg-white rounded-2xl p-8 text-center text-sm text-zen-charcoal/65 border border-zen-sand/50">
-          {copy.emptyReviews}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {reviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="bg-white rounded-2xl p-4 border border-zen-sand/50 shadow-sm space-y-2"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-sm text-zen-charcoal">
-                  {rev.master_outlet?.name_outlet || 'Zen Family Spa'}
+
+              <div className="flex flex-wrap gap-1.5">
+                <SmileScorePill score={item.outlet_rate} lang={language} prefix={copy.outletLabel} />
+                <SmileScorePill score={item.tr_rate} lang={language} prefix={copy.therapistLabel} />
+                <SmileScorePill score={item.room_rate} lang={language} prefix={copy.suiteLabel} />
+              </div>
+
+              <div className="pt-2.5 border-t border-zen-sand/40 flex items-center justify-between text-[11px] text-zen-charcoal/60">
+                <span className="inline-flex items-center gap-1 font-medium">
+                  <Lock className="w-3 h-3" />
+                  <span>{copy.readOnlyBadge}</span>
                 </span>
-                <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                    rev.published
-                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-700 border border-amber-200'
-                  }`}
-                >
-                  {rev.published ? copy.published : copy.pendingMod}
+                <span className="inline-flex items-center gap-1 text-zen-moss font-semibold">
+                  <span>{copy.viewDetailsBtn}</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <p className="text-xs text-zen-charcoal/80">{rev.comment}</p>
-              <p className="text-[11px] text-zen-charcoal/50">
-                {new Date(rev.created_at).toLocaleDateString(
-                  language === 'en' ? 'en-US' : 'id-ID',
-                  { day: 'numeric', month: 'short', year: 'numeric' }
-                )}
-              </p>
-            </div>
+            </button>
           ))}
         </div>
       )}
+
+      {/* Recent Limit Note */}
+      <p className="text-center text-[11px] text-zen-charcoal/55 pt-1">{copy.recentLimitNote}</p>
+
+      {/* In-App Rating Submission Modal */}
+      <MemberRatingModal
+        visit={selectedPending}
+        memberProfile={memberProfile}
+        onClose={() => setSelectedPending(null)}
+        onSubmitted={() => {
+          void loadActivity();
+        }}
+        onOpenWriteReview={onOpenWriteReview}
+      />
+
+      {/* Read-Only Submitted Rating Detail Modal */}
+      <RatedVisitDetailModal
+        item={selectedRated}
+        onClose={() => setSelectedRated(null)}
+      />
     </div>
   );
 };

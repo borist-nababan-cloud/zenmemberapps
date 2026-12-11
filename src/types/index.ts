@@ -148,6 +148,96 @@ export interface MemberRatingItem {
   created_at: string;
 }
 
+export interface GuestRatingOutletInfo {
+  kode_outlet: string;
+  name_outlet: string;
+  alamat?: string | null;
+  city?: string | null;
+}
+
+export interface GuestRatingTherapistInfo {
+  kodekaryawan?: string | null;
+  idkaryawan?: string | null;
+  departemen?: string | null;
+  photo_url?: string | null;
+}
+
+export interface GuestRatingRoomInfo {
+  room_id: string;
+  jenis_jasa?: string | null;
+  room_gender?: string | null;
+  keterangan?: string | null;
+}
+
+export interface PendingGuestRatingItem {
+  uid: string;
+  ratingcode: string;
+  tanggal: string | null;
+  created_at: string;
+  outlet: GuestRatingOutletInfo;
+  therapist: GuestRatingTherapistInfo | null;
+  room: GuestRatingRoomInfo | null;
+}
+
+export interface RatedGuestRatingItem {
+  uid: string;
+  ratingcode: string;
+  tanggal: string | null;
+  submitted_at: string;
+  created_at: string;
+  outlet: GuestRatingOutletInfo;
+  therapist: GuestRatingTherapistInfo | null;
+  room: GuestRatingRoomInfo | null;
+  outlet_rate: number;
+  outlet_tags: string[];
+  outlet_notes?: string | null;
+  tr_rate: number;
+  tr_tags: string[];
+  tr_notes?: string | null;
+  room_rate: number;
+  room_tags: string[];
+  room_notes?: string | null;
+  avg_rate: number;
+  as_anonim: boolean;
+  language: 'id' | 'en' | string;
+}
+
+export interface MemberGuestRatingsActivity {
+  pending_total_count: number;
+  pending: PendingGuestRatingItem[];
+  rated: RatedGuestRatingItem[];
+}
+
+export interface SubmitMemberRatingPayload {
+  ratingcode: string;
+  outlet_rate: number;
+  tr_rate: number;
+  room_rate: number;
+  outlet_tags: string[];
+  outlet_notes: string;
+  tr_tags: string[];
+  tr_notes: string;
+  room_tags: string[];
+  room_notes: string;
+  as_anonim: boolean;
+  guest_name: string;
+  guest_email: string;
+  language: 'id' | 'en';
+}
+
+export type SubmitMemberRatingResult =
+  | {
+      success: true;
+      submission_uid: string;
+      avg_rate: number;
+      is_bad_rating: boolean;
+      submitted_at: string;
+    }
+  | {
+      success: false;
+      code: string;
+    };
+
 export interface WaChangeRequest {
   id: string;
   member_id: string;
@@ -241,4 +331,91 @@ export interface WebNewsPromo {
   created_at: string;
   updated_at: string;
 }
+
+export type BookingRequestStatus =
+  | 'PENDING_CONFIRMATION'
+  | 'IN_DISCUSSION'
+  | 'APPROVED'
+  | 'REJECTED'
+  | 'CANCELLED_BY_MEMBER';
+
+export type OfficialBookingStatus =
+  | 'PENDING_APPROVAL'
+  | 'CONFIRMED'
+  | 'CHECKED_IN'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'NO_SHOW';
+
+export interface BookingRequestGuestInput {
+  guest_order?: number;
+  guest_name: string;
+  guest_gender?: 'L' | 'P' | null;
+  service_type: 'RF' | 'BM';
+  preferred_therapist_gender?: 'any' | 'male' | 'female';
+  guest_notes?: string | null;
+}
+
+export interface MemberBookingRequest {
+  id: string;
+  request_number: string;
+  kode_outlet: string;
+  name_outlet: string;
+  city?: string | null;
+  alamat?: string | null;
+  outlet_wa?: string | null;
+  requested_date: string;
+  requested_time: string;
+  guest_count: number;
+  guests_payload: BookingRequestGuestInput[];
+  notes?: string | null;
+  chat_room_id?: string | null;
+  chat_status?: string | null;
+  unread_by_member?: boolean;
+  last_message?: string | null;
+  last_message_at?: string | null;
+  status: BookingRequestStatus;
+  posted_booking_id?: string | null;
+  posted_booking_number?: string | null;
+  rejection_reason?: string | null;
+  reviewed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MemberConfirmedBookingGuest {
+  id: string;
+  guest_order: number;
+  guest_name: string;
+  guest_gender?: 'L' | 'P' | null;
+  service_type: 'RF' | 'BM';
+  therapist_assigned: boolean;
+  guest_notes?: string | null;
+}
+
+export interface MemberConfirmedBooking {
+  id: string;
+  booking_number: string;
+  kode_outlet: string;
+  name_outlet: string;
+  city?: string | null;
+  alamat?: string | null;
+  outlet_wa?: string | null;
+  booking_date: string;
+  booking_time: string;
+  contact_name: string;
+  guest_count: number;
+  status: OfficialBookingStatus;
+  source: string;
+  notes?: string | null;
+  created_at: string;
+  guests: MemberConfirmedBookingGuest[];
+}
+
+export interface MemberBookingOverview {
+  active_request_count: number;
+  requests: MemberBookingRequest[];
+  bookings: MemberConfirmedBooking[];
+}
+
 
