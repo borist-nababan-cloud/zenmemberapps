@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "id.zenfamilyspa.members",
       "sha256_cert_fingerprints": [
-        "9E:F8:8B:16:6B:AE:94:E6:12:AF:C4:CC:7F:F9:D3:81:00:E5:25:68:E7:7E:53:F4:38:22:4A:16:02:79:95:26"
+        "9E:F8:8B:16:6B:AE:94:E6:12:AF:C4:CC:7F:F9:D3:81:00:E5:25:68:E7:7E:53:F4:38:22:4A:16:02:79:95:26",
+        "82:57:4E:5F:B1:A5:1A:DA:25:30:69:97:BB:6B:44:7E:30:C8:75:C7:45:9B:63:33:88:12:3C:74:F5:3B:DE:76"
       ]
     }
   }

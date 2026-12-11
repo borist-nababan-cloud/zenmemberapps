@@ -130,13 +130,21 @@ export const LoginView: React.FC<LoginViewProps> = ({ onContinueAsGuest, onOpenL
       <div className="text-center text-[11px] text-zen-charcoal/55 max-w-sm mx-auto space-y-1.5">
         <p>{copy.termsNote}</p>
         {onOpenLegal && (
-          <div className="flex items-center justify-center gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <button
               type="button"
               onClick={() => onOpenLegal('privacy')}
               className="underline hover:text-zen-moss transition-colors"
             >
               {copy.privacyLink}
+            </button>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="underline hover:text-zen-moss transition-colors"
+            >
+              {copy.termsLink}
             </button>
             <span>•</span>
             <button

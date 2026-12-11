@@ -108,6 +108,7 @@ export const appCopy: Record<
       guestBtn: string;
       termsNote: string;
       privacyLink: string;
+      termsLink: string;
       deletionLink: string;
       signingIn: string;
     };
@@ -291,6 +292,7 @@ export const appCopy: Record<
       pushWebDesc: string;
       pushPendingDesc: string;
       privacyLabel: string;
+      termsLabel: string;
       deletionLabel: string;
       appInfoProd: string;
       appInfoStaging: string;
@@ -408,6 +410,7 @@ export const appCopy: Record<
       guestBtn: 'Explore as Guest',
       termsNote: 'By signing in, you agree to Zen Family Spa membership terms & privacy policy.',
       privacyLink: 'Privacy Policy',
+      termsLink: 'Terms of Service',
       deletionLink: 'Account Deletion',
       signingIn: 'Connecting to Google...',
     },
@@ -591,6 +594,7 @@ export const appCopy: Record<
       pushWebDesc: 'Available on the Zen Members Android app',
       pushPendingDesc: 'Enable notification permission on your device settings',
       privacyLabel: 'Privacy Policy',
+      termsLabel: 'Terms of Service',
       deletionLabel: 'Account & Data Deletion',
       appInfoProd: 'Zen Members App • v1.0.0',
       appInfoStaging: 'Zen Members App • Staging Preview',
@@ -707,6 +711,7 @@ export const appCopy: Record<
       guestBtn: 'Jelajahi sebagai Tamu',
       termsNote: 'Dengan masuk, Anda menyetujui ketentuan keanggotaan & kebijakan privasi Zen Family Spa.',
       privacyLink: 'Kebijakan Privasi',
+      termsLink: 'Syarat & Ketentuan',
       deletionLink: 'Penghapusan Akun',
       signingIn: 'Menghubungkan ke Google...',
     },
@@ -890,6 +895,7 @@ export const appCopy: Record<
       pushWebDesc: 'Tersedia pada aplikasi Android Zen Members',
       pushPendingDesc: 'Aktifkan izin notifikasi di pengaturan perangkat Anda',
       privacyLabel: 'Kebijakan Privasi',
+      termsLabel: 'Syarat & Ketentuan',
       deletionLabel: 'Penghapusan Akun & Data',
       appInfoProd: 'Zen Members App • v1.0.0',
       appInfoStaging: 'Zen Members App • Pratinjau Staging',

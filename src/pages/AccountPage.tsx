@@ -16,6 +16,7 @@ import {
   MessageCircle,
   MessageSquareHeart,
   RefreshCw,
+  Scale,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -606,6 +607,18 @@ export const AccountPage: React.FC<AccountPageProps> = ({
           <div className="flex items-center gap-3">
             <FileText className="w-4 h-4 text-zen-moss shrink-0" />
             <span className="text-sm font-medium text-zen-charcoal">{copy.privacyLabel}</span>
+          </div>
+          <ChevronRight className="w-4 h-4 text-zen-charcoal/40" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenLegal('terms')}
+          className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-zen-linen/50 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <Scale className="w-4 h-4 text-zen-moss shrink-0" />
+            <span className="text-sm font-medium text-zen-charcoal">{copy.termsLabel}</span>
           </div>
           <ChevronRight className="w-4 h-4 text-zen-charcoal/40" />
         </button>

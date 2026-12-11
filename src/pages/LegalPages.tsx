@@ -1,8 +1,8 @@
 import React from 'react';
-import { ArrowLeft, Globe, ShieldCheck, Trash2, Mail, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Globe, Scale, ShieldCheck, Trash2, Mail, MessageCircle } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 
-export type LegalPageType = 'privacy' | 'deletion';
+export type LegalPageType = 'privacy' | 'terms' | 'deletion';
 
 interface LegalPagesProps {
   page: LegalPageType;
@@ -41,7 +41,7 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ page, onBack, onSwitchPa
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onSwitchPage('privacy')}
@@ -52,6 +52,17 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ page, onBack, onSwitchPa
             }`}
           >
             {isEn ? 'Privacy Policy' : 'Kebijakan Privasi'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onSwitchPage('terms')}
+            className={`px-4 py-2 rounded-full text-xs font-semibold transition-colors ${
+              page === 'terms'
+                ? 'bg-zen-matcha text-white'
+                : 'bg-white border border-zen-sand/60 text-zen-charcoal'
+            }`}
+          >
+            {isEn ? 'Terms of Service' : 'Syarat & Ketentuan'}
           </button>
           <button
             type="button"
@@ -164,6 +175,153 @@ export const LegalPages: React.FC<LegalPagesProps> = ({ page, onBack, onSwitchPa
                 {isEn
                   ? 'Zen Family Spa & Reflexology (Head Office): Jl. Surya Sumantri No. 182, Bandung, Indonesia • Email: info@zenfamilyspa.com • WhatsApp: +62 812-2000-168.'
                   : 'Zen Family Spa & Reflexology (Kantor Pusat): Jl. Surya Sumantri No. 182, Bandung, Indonesia • Email: info@zenfamilyspa.com • WhatsApp: +62 812-2000-168.'}
+              </p>
+            </section>
+          </article>
+        ) : page === 'terms' ? (
+          <article className="bg-white rounded-3xl p-6 border border-zen-sand/50 shadow-sm space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-zen-matcha/15 text-zen-moss flex items-center justify-center shrink-0">
+                <Scale className="w-5 h-5" />
+              </div>
+              <div>
+                <h1 className="font-serif text-2xl font-semibold text-zen-charcoal">
+                  {isEn ? 'Terms of Service — Zen Members' : 'Syarat & Ketentuan Layanan — Zen Members'}
+                </h1>
+                <p className="text-xs text-zen-charcoal/60 mt-1">
+                  {isEn
+                    ? 'Effective Date: December 11, 2026 • Package ID: id.zenfamilyspa.members'
+                    : 'Tanggal Berlaku: 11 Desember 2026 • ID Paket: id.zenfamilyspa.members'}
+                </p>
+              </div>
+            </div>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '1. Acceptance of Terms & Eligibility' : '1. Penerimaan Ketentuan & Kelayakan Pengguna'}
+              </h2>
+              <p>
+                {isEn
+                  ? 'By accessing or using the Zen Members application (operated by Zen Family Spa & Reflexology), you agree to be bound by these Terms of Service and our Privacy Policy. Membership services are intended for customers aged 18 years or older, or minors accompanied by a parent or legal guardian.'
+                  : 'Dengan mengakses atau menggunakan aplikasi Zen Members (dikelola oleh Zen Family Spa & Reflexology), Anda menyetujui Syarat & Ketentuan Layanan ini serta Kebijakan Privasi kami. Layanan keanggotaan ditujukan bagi pelanggan berusia 18 tahun ke atas, atau di bawah pengawasan orang tua maupun wali sah.'}
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '2. Membership Account & WhatsApp Verification' : '2. Akun Keanggotaan & Verifikasi WhatsApp'}
+              </h2>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  {isEn
+                    ? 'Member accounts are authenticated via Google Sign-In and assigned a personal Member ID (ZM-*) for front-desk verification.'
+                    : 'Akun keanggotaan diautentikasi melalui Google Sign-In dan diberikan ID Member pribadi (ZM-*) untuk verifikasi di meja resepsionis.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'To submit reservation requests, you must verify an active WhatsApp number via 6-digit OTP. Once verified, the WhatsApp number is locked for account security and can only be changed through an admin-reviewed change request.'
+                    : 'Untuk mengajukan permintaan reservasi, Anda wajib memverifikasi nomor WhatsApp aktif melalui kode OTP 6 digit. Setelah terverifikasi, nomor WhatsApp dikunci demi keamanan akun dan hanya dapat diubah melalui pengajuan perubahan yang ditinjau admin.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'You are responsible for maintaining the confidentiality of your device and Google account credentials.'
+                    : 'Anda bertanggung jawab menjaga kerahasiaan perangkat dan kredensial akun Google yang terhubung dengan keanggotaan Anda.'}
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '3. Booking Requests, Branch Availability & Pricing' : '3. Permintaan Booking, Ketersediaan Cabang & Tarif'}
+              </h2>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  {isEn
+                    ? 'Reservation requests submitted through the app enter pre-confirmation status and require live chat review and approval from branch reception before becoming an official confirmed booking (BK.*).'
+                    : 'Permintaan reservasi yang diajukan melalui aplikasi berstatus pra-konfirmasi dan memerlukan peninjauan serta persetujuan resepsionis cabang via chat sebelum menjadi booking resmi terkonfirmasi (BK.*).'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Treatment room and therapist availability depend on real-time capacity at the selected Zen outlet.'
+                    : 'Ketersediaan ruang perawatan dan terapis bergantung pada kapasitas operasional cabang Zen yang dipilih.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Treatment prices vary by city and outlet and are confirmed directly by branch reception or at the outlet prior to treatment.'
+                    : 'Tarif perawatan bervariasi di setiap kota dan cabang serta dikonfirmasi langsung oleh resepsionis atau di lokasi cabang sebelum perawatan berlangsung.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Members may cancel pending requests in the app or notify branch reception promptly if arriving late or rescheduling.'
+                    : 'Member dapat membatalkan permintaan yang masih menunggu di dalam aplikasi atau segera menghubungi resepsionis cabang apabila terlambat maupun menjadwalkan ulang.'}
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '4. Wellness Preferences & Non-Medical Health Notice' : '4. Preferensi Wellness & Pemberitahuan Non-Medis'}
+              </h2>
+              <p>
+                {isEn
+                  ? 'Any massage pressure preferences, allergies, or health notes you provide are strictly voluntary and used solely to help our therapists deliver a comfortable, safe relaxation session. Zen Family Spa & Reflexology provides non-medical wellness and reflexology services and does not replace professional medical advice, diagnosis, or clinical treatment.'
+                  : 'Preferensi tekanan pijatan, informasi alergi, maupun catatan kesehatan yang Anda isi bersifat sukarela dan digunakan semata-mata agar terapis kami dapat memberikan sesi relaksasi yang aman serta nyaman. Zen Family Spa & Reflexology menyediakan layanan kebugaran dan refleksi non-medis serta tidak menggantikan saran medis, diagnosis, atau perawatan klinis profesional.'}
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '5. Digital Receipts, Visit Ratings & Acceptable Use' : '5. Struk Digital, Penilaian Kunjungan & Penggunaan Wajar'}
+              </h2>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>
+                  {isEn
+                    ? 'Digital receipts and booking confirmations may be delivered via WhatsApp or Email according to your account preferences.'
+                    : 'Struk transaksi digital dan konfirmasi booking dapat dikirimkan melalui WhatsApp atau Email sesuai preferensi akun Anda.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'Visit ratings are final once submitted; public reviews are subject to moderation to maintain respectful community standards.'
+                    : 'Penilaian kunjungan bersifat final setelah dikirim; ulasan publik melalui proses moderasi untuk menjaga etika dan kenyamanan bersama.'}
+                </li>
+                <li>
+                  {isEn
+                    ? 'You agree not to submit false reservations, spam, abusive messages toward branch reception or therapists, automated scraping, or attempts to bypass application security.'
+                    : 'Anda setuju untuk tidak membuat reservasi palsu, mengirim spam, menggunakan kata-kata tidak pantas kepada resepsionis maupun terapis, melakukan pengambilan data otomatis, atau mencoba menerobos keamanan aplikasi.'}
+                </li>
+              </ul>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '6. Intellectual Property & Third-Party Services' : '6. Hak Kekayaan Intelektual & Layanan Pihak Ketiga'}
+              </h2>
+              <p>
+                {isEn
+                  ? 'All Zen Family Spa & Reflexology trademarks, logos, visual assets, and application content remain the exclusive property of Zen. Authentication, messaging, and push delivery rely on third-party infrastructure (including Google, WhatsApp, and Firebase) governed by their respective terms.'
+                  : 'Seluruh merek dagang, logo, aset visual, dan konten aplikasi Zen Family Spa & Reflexology merupakan milik eksklusif Zen. Layanan autentikasi, perpesanan, dan notifikasi push memanfaatkan infrastruktur pihak ketiga (termasuk Google, WhatsApp, dan Firebase) yang tunduk pada ketentuan masing-masing penyedia.'}
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '7. Account Suspension, Deletion & Governing Law' : '7. Penangguhan Akun, Penghapusan & Hukum yang Berlaku'}
+              </h2>
+              <p>
+                {isEn
+                  ? 'Zen reserves the right to suspend or restrict accounts that violate these Terms or misuse booking channels. You may stop using the app and request permanent account deletion at any time via our Account Deletion page. These Terms are governed by and construed under the laws of the Republic of Indonesia.'
+                  : 'Zen berhak menangguhkan atau membatasi akun yang melanggar ketentuan ini maupun menyalahgunakan jalur reservasi. Anda dapat berhenti menggunakan aplikasi dan mengajukan penghapusan akun permanen kapan saja melalui halaman Penghapusan Akun. Ketentuan ini diatur dan ditafsirkan berdasarkan hukum Republik Indonesia.'}
+              </p>
+            </section>
+
+            <section className="space-y-2 text-sm leading-relaxed text-zen-charcoal/85">
+              <h2 className="font-serif text-lg font-semibold text-zen-charcoal">
+                {isEn ? '8. Contact & Member Support' : '8. Kontak & Dukungan Member'}
+              </h2>
+              <p>
+                {isEn
+                  ? 'Zen Family Spa & Reflexology (Head Office): Jl. Surya Sumantri No. 182, Bandung, Indonesia • Email: support@zenfamilyspa.id / info@zenfamilyspa.com • WhatsApp: +62 812-2000-168.'
+                  : 'Zen Family Spa & Reflexology (Kantor Pusat): Jl. Surya Sumantri No. 182, Bandung, Indonesia • Email: support@zenfamilyspa.id / info@zenfamilyspa.com • WhatsApp: +62 812-2000-168.'}
               </p>
             </section>
           </article>

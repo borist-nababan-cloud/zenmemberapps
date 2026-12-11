@@ -49,6 +49,7 @@ function detectLegalPageFromPath(): LegalPageType | null {
   if (typeof window === 'undefined') return null;
   const path = window.location.pathname.toLowerCase();
   if (path.startsWith('/privacy-policy')) return 'privacy';
+  if (path.startsWith('/terms-of-service')) return 'terms';
   if (path.startsWith('/account-deletion')) return 'deletion';
   return null;
 }
@@ -79,7 +80,12 @@ export function App() {
   const openLegalPage = (page: LegalPageType) => {
     setLegalPage(page);
     if (typeof window !== 'undefined') {
-      const targetPath = page === 'privacy' ? '/privacy-policy' : '/account-deletion';
+      const targetPath =
+        page === 'privacy'
+          ? '/privacy-policy'
+          : page === 'terms'
+            ? '/terms-of-service'
+            : '/account-deletion';
       if (window.location.pathname !== targetPath) {
         window.history.pushState({ legalPage: page }, '', targetPath);
       }
@@ -90,7 +96,11 @@ export function App() {
     setLegalPage(null);
     if (typeof window !== 'undefined') {
       const path = window.location.pathname.toLowerCase();
-      if (path.startsWith('/privacy-policy') || path.startsWith('/account-deletion')) {
+      if (
+        path.startsWith('/privacy-policy') ||
+        path.startsWith('/terms-of-service') ||
+        path.startsWith('/account-deletion')
+      ) {
         window.history.pushState({}, '', '/');
       }
     }

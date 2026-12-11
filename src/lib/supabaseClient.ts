@@ -221,7 +221,7 @@ export const fallbackServices: Service[] = [
     duration_minutes: 105,
     description: 'Pijatan relaksasi menggunakan batu basal vulkanis hangat yang menyalurkan energi termal ke titik-titik meridian tubuh.',
     benefits: 'Meredakan stres berat, menghangatkan sistem pencernaan, dan mengendurkan otot-otot tegang.',
-    image_url: './assets/gallery/hot-stone.png',
+    image_url: './assets/gallery/hot-stone.jpg',
     sort_order: 20,
     available_outlets: []
   },
@@ -245,7 +245,7 @@ export const fallbackServices: Service[] = [
     duration_minutes: 60,
     description: 'Stimulasi akupresur pada zona refleksi telapak kaki untuk menyeimbangkan fungsi organ vital tubuh.',
     benefits: 'Mengatasi pegal pada kaki, melancarkan metabolisme, dan meringankan rasa lelah setelah perjalanan jauh.',
-    image_url: './assets/gallery/rf-01.png',
+    image_url: './assets/gallery/rf-01.jpg',
     sort_order: 40,
     available_outlets: []
   },
@@ -257,7 +257,7 @@ export const fallbackServices: Service[] = [
     duration_minutes: 90,
     description: 'Refleksi mendalam yang mencakup telapak kaki, betis, hingga lutut dengan rendaman air hangat herbal.',
     benefits: 'Meredakan pembengkakan kaki, merilekskan otot betis, dan meredakan ketegangan sendi.',
-    image_url: './assets/gallery/bm-01.png',
+    image_url: './assets/gallery/bm-01.jpg',
     sort_order: 50,
     available_outlets: []
   },
@@ -269,7 +269,7 @@ export const fallbackServices: Service[] = [
     duration_minutes: 45,
     description: 'Eksfoliasi kulit menggunakan lulur rempah beras dan kunyit tradisional untuk mengangkat sel kulit mati.',
     benefits: 'Menghaluskan tekstur kulit, mencerahkan warna kulit kusam, dan menyegarkan pori-pori.',
-    image_url: './assets/gallery/prod-01.png',
+    image_url: './assets/gallery/prod-01.jpg',
     sort_order: 60,
     available_outlets: []
   }
@@ -518,7 +518,7 @@ export const fallbackGalleries: WebGalleryItem[] = [
     title: 'Batu Basal Vulkanis Alami',
     description: 'Menyalurkan kehangatan mendalam pada titik meridian tubuh.',
     category: 'Perawatan & Spa',
-    image_url: './assets/gallery/hot-stone.png',
+    image_url: './assets/gallery/hot-stone.jpg',
     active: true,
     sort_order: 20
   },
@@ -536,7 +536,7 @@ export const fallbackGalleries: WebGalleryItem[] = [
     title: 'Lounge Refleksi Ergonomis',
     description: 'Kursi malas mewah berposisi nol gravitasi untuk relaksasi kaki optimal.',
     category: 'Refleksi',
-    image_url: './assets/gallery/rf-01.png',
+    image_url: './assets/gallery/rf-01.jpg',
     active: true,
     sort_order: 40
   },
@@ -554,7 +554,7 @@ export const fallbackGalleries: WebGalleryItem[] = [
     title: 'Perawatan Lulur Tradisional',
     description: 'Eksfoliasi lembut untuk mencerahkan dan menghaluskan kulit.',
     category: 'Perawatan & Spa',
-    image_url: './assets/gallery/prod-01.png',
+    image_url: './assets/gallery/prod-01.jpg',
     active: true,
     sort_order: 60
   }
@@ -614,7 +614,7 @@ export const fallbackTestimonials: WebTestimonial[] = [
     customer_avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
     rating: 5,
     comment: 'Langganan tetap setiap akhir pekan di Gunawarman. Aromaterapi dan foot reflexology-nya juara, selalu bikin tidur malam jauh lebih nyenyak dan badan segar kembali di hari Senin.',
-    photo_url: './assets/gallery/rf-01.png',
+    photo_url: './assets/gallery/rf-01.jpg',
     published: true,
     created_at: new Date(Date.now() - 4 * 86400000).toISOString(),
     master_outlet: {
@@ -630,7 +630,7 @@ export const fallbackTestimonials: WebTestimonial[] = [
     customer_avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
     rating: 5,
     comment: 'Pelayanan ramah berkelas bintang lima. Volcanic hot stone therapy benar-benar merelaksasi otot punggung yang kaku sehabis surfing dan penerbangan panjang.',
-    photo_url: './assets/gallery/hot-stone.png',
+    photo_url: './assets/gallery/hot-stone.jpg',
     published: true,
     created_at: new Date(Date.now() - 7 * 86400000).toISOString(),
     master_outlet: {
@@ -646,7 +646,7 @@ export const fallbackTestimonials: WebTestimonial[] = [
     customer_avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150&auto=format&fit=crop&q=80',
     rating: 4,
     comment: 'Lulur tubuhnya lembut dan wangi rempahnya alami banget. Kulit terasa lebih halus, cerah, dan segar setelah perawatan. Ruangan bersih dan higienis.',
-    photo_url: './assets/gallery/prod-01.png',
+    photo_url: './assets/gallery/prod-01.jpg',
     published: true,
     created_at: new Date(Date.now() - 10 * 86400000).toISOString(),
     master_outlet: {
